@@ -1,0 +1,1129 @@
+<!doctype html><html><head><meta charset=utf8>
+<meta name="robots" content="noindex">
+<script>window.SUPA_CFG={url:"",key:""}</script><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>SMT 客服工作看板</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+/* Layout: service console. Header + KPI strip + tabbed tables; whole rows carry the alarm color. */
+:root{
+  --bg:#eef1f4; --panel:#ffffff; --fg:#1b2430; --muted:#5d6b7b; --line:#d3dae2;
+  --accent:#1f5fbf; --accent-fg:#ffffff;
+  --over:#f6a3a3; --over-fg:#5c0b0b; --over-chip:#c62828;
+  --soon:#ffc874; --soon-fg:#5a3200; --soon-chip:#e07800;
+  --open:#fff08a; --open-fg:#4a3d00; --open-chip:#b89400;
+  --ok:#2e8b57; --ok-bg:#d6f2df; --down:#ffc2dc; --down-fg:#7a0f3e;
+  --shadow:0 1px 2px rgba(20,40,70,.08);
+  --f-body:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12171d; --panel:#1a2129; --fg:#e4eaf0; --muted:#94a3b3; --line:#2d3743;
+  --accent:#5b9bff; --accent-fg:#0b1420;
+  --over:#6b1f24; --over-fg:#ffd9d9; --over-chip:#ff6b6b;
+  --soon:#6a3f0c; --soon-fg:#ffe3bf; --soon-chip:#ffa94d;
+  --open:#5a4f10; --open-fg:#fff5c0; --open-chip:#f2d14b;
+  --ok:#5fd08e; --ok-bg:#173a27; --down:#5e1d3b; --down-fg:#ffd3e6;
+  --shadow:none; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12171d; --panel:#1a2129; --fg:#e4eaf0; --muted:#94a3b3; --line:#2d3743;
+  --accent:#5b9bff; --accent-fg:#0b1420;
+  --over:#6b1f24; --over-fg:#ffd9d9; --over-chip:#ff6b6b;
+  --soon:#6a3f0c; --soon-fg:#ffe3bf; --soon-chip:#ffa94d;
+  --open:#5a4f10; --open-fg:#fff5c0; --open-chip:#f2d14b;
+  --ok:#5fd08e; --ok-bg:#173a27; --down:#5e1d3b; --down-fg:#ffd3e6;
+  --shadow:none; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px;line-height:1.5}
+.wrap{max-width:1320px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{margin:0;font-size:24px;font-weight:900;letter-spacing:.02em;text-wrap:balance}
+h1 small{display:block;font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.08em}
+.sub{color:var(--muted);font-size:12px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+button,.btn{font:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:6px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+button.danger{color:var(--over-chip);border-color:var(--over-chip)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;box-shadow:var(--shadow);cursor:pointer;text-align:left}
+.kpi b{display:block;font-family:var(--f-mono);font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}
+.kpi span{font-size:12px;color:var(--muted);letter-spacing:.04em}
+.kpi.over{background:var(--over);color:var(--over-fg);border-color:transparent}.kpi.over span{color:inherit}
+.kpi.soon{background:var(--soon);color:var(--soon-fg);border-color:transparent}.kpi.soon span{color:inherit}
+.kpi.open{background:var(--open);color:var(--open-fg);border-color:transparent}.kpi.open span{color:inherit}
+.models{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted)}
+.models em{font-style:normal;font-family:var(--f-mono);color:var(--fg)}
+.models .stop{color:var(--down-fg);background:var(--down);border-radius:4px;padding:0 5px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tab{border:none;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 14px;font-weight:700;color:var(--muted)}
+.tab[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,select,textarea{font:inherit;font-size:13px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 9px;min-width:0}
+textarea{resize:vertical;width:100%}
+.filters input[type=search]{flex:1 1 200px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted);align-items:center}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.tablebox{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;min-width:980px}
+th,td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em;white-space:nowrap;background:var(--panel);position:sticky;top:0}
+td{font-size:13px}
+td.mono,.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.pre{white-space:pre-wrap;min-width:160px;max-width:300px}
+tbody tr{cursor:pointer}
+tbody tr:hover td{filter:brightness(.97)}
+tr.lv-over td{background:var(--over);color:var(--over-fg)}
+tr.lv-soon td{background:var(--soon);color:var(--soon-fg)}
+tr.lv-open td{background:var(--open);color:var(--open-fg)}
+tr.lv-down td{background:var(--down);color:var(--down-fg)}
+td.warn{font-weight:900;width:28px;text-align:center}
+.chip{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;white-space:nowrap;border:1px solid currentColor}
+.chip.ok{color:var(--ok);background:var(--ok-bg);border-color:transparent}
+.chip.down{color:var(--down-fg);background:var(--down);border-color:var(--down-fg)}
+.chip.st{background:var(--panel);color:var(--fg)}
+.chip.closed{color:var(--ok);background:var(--ok-bg);border-color:transparent}
+.due{font-size:11px;font-weight:700;display:block}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--fg);font-size:16px;margin-bottom:6px}
+.note{font-size:12px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 16px;border-radius:6px;font-size:13px;z-index:50;max-width:calc(100% - 32px)}
+.modal{position:fixed;inset:0;background:rgba(10,15,25,.55);display:flex;align-items:flex-start;justify-content:center;z-index:40;overflow-y:auto;padding:max(24px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 24px max(12px,env(safe-area-inset-left,0px))}
+.dlg{background:var(--panel);color:var(--fg);border-radius:10px;width:min(760px,100%);padding:20px;display:grid;gap:14px;border:1px solid var(--line)}
+.dlg h2{margin:0;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px}
+.grid label,.full{display:grid;gap:4px;font-size:12px;color:var(--muted);font-weight:500;min-width:0}
+.full{grid-column:1/-1}
+.grid input,.grid select{width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.row .actions{margin-left:auto}
+.log{display:grid;gap:6px;font-size:13px;border-left:3px solid var(--line);padding-left:10px;max-height:200px;overflow-y:auto}
+.log div span{font-family:var(--f-mono);font-size:12px;color:var(--muted);margin-right:8px}
+.addlog{display:flex;gap:8px}.addlog input{flex:1}
+.report{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px;font-size:13px;max-height:55vh;overflow-y:auto}
+.status{font-size:12px;color:var(--muted)}
+.cnt{font-family:var(--f-mono);font-size:11px;background:var(--open);color:var(--open-fg);border-radius:999px;padding:0 6px;margin-left:2px}
+.cnt:empty{display:none}
+.tabs{overflow-x:auto}
+.tab{white-space:nowrap}
+.quickadd{display:flex;flex-wrap:wrap;gap:8px}.quickadd #qtTitle{flex:1 1 240px}
+td.chk{width:44px;text-align:center}td.chk input{width:18px;height:18px;cursor:pointer}
+tr.lv-done td.ttl{text-decoration:line-through;opacity:.7}
+.pri{font-size:12px;font-weight:700}.pri.p-high{color:var(--over-chip)}.pri.p-low{color:var(--muted)}
+.mini{display:grid;gap:4px;font-size:13px}
+td.warn.okm{color:var(--ok)}
+.dash{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;box-shadow:var(--shadow);min-width:0}
+.panel h3{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.chart svg{width:100%;height:auto;display:block}
+.kpi.big b{font-size:32px}
+.kpi small{display:block;font-size:11px;color:inherit;opacity:.8}
+.demo-badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;background:var(--accent);color:var(--accent-fg);border-radius:4px;padding:1px 6px;margin-left:8px;vertical-align:4px}
+.howto{display:grid;gap:14px;max-width:860px}
+.howto ol{margin:0;padding-left:22px;display:grid;gap:10px}
+.howto li b{display:block}
+.howto table{min-width:0}
+.howto .tablebox table{min-width:560px}
+.hint{display:none;font-size:12px;color:var(--muted)}
+.samples{display:flex;flex-wrap:wrap;gap:6px}
+.samples button{font-size:12px;padding:4px 10px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.toolbar label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--fg)}
+.toolbar input[type=checkbox]{width:16px;height:16px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;border-radius:0;padding:6px 14px;font-weight:700}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.ln{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:0 5px;margin-right:6px;border:1px solid var(--accent);color:var(--accent);vertical-align:1px;white-space:nowrap}
+.ln.cc{border-color:#8a3ffc;color:#8a3ffc}
+.meta{border-top:1px dashed var(--line);padding-top:8px}
+.conflict{background:var(--soon);color:var(--soon-fg);border-radius:6px;padding:8px 10px;font-size:13px}
+.recent{display:grid;gap:2px}
+.recent button{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:8px;align-items:baseline;text-align:left;border:none;border-bottom:1px solid var(--line);border-radius:0;padding:6px 2px;background:none}
+.recent button:hover{background:var(--bg)}
+.recent .k{font-size:11px;font-weight:700;color:var(--muted)}
+.recent .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recent .w{font-size:12px;color:var(--muted);white-space:nowrap}
+.load{width:100%;min-width:0;margin-top:4px}
+.load th,.load td{padding:4px 6px;font-size:13px}
+.load td.n{font-family:var(--f-mono);text-align:right;width:70px}
+.load tbody tr:hover td{background:var(--bg)}
+.span2{grid-column:1/-1}
+.pmsum{font-size:16px;font-weight:700}.pmsum .note{font-weight:400}
+.pmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 12px}
+.pmgrid label{display:grid;gap:3px;font-size:12px;color:var(--muted);font-family:var(--f-mono)}
+.pmgrid input{width:100%}
+@media (max-width:720px){
+  h1{font-size:20px}
+  header .actions{width:100%}
+  header .actions button{flex:1 1 auto;padding:8px 10px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi b{font-size:22px}.kpi.big b{font-size:26px}
+  .dash{grid-template-columns:minmax(0,1fr)}
+  .hint{display:block}
+  td{white-space:nowrap}td.pre{white-space:pre-wrap}
+  .dlg{padding:16px}
+  .grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:no-preference){.toast{animation:up .2s ease-out}@keyframes up{from{transform:translate(-50%,8px);opacity:.4}}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1><small>HERMES SMT · TCT</small>SMT 客戶服務狀況看板<span class="demo-badge" id="demoBadge" hidden>DEMO 範例資料</span><span class="demo-badge" style="background:var(--ok)">工作版</span></h1>
+    <div class="actions">
+      <button class="primary" id="btnNewIssue">＋ 新增 ISSUE</button>
+      <button id="btnAI">AI 快速建單</button>
+      <button id="btnReport">AI 週報</button>
+      <button id="btnImport" hidden title="只有管理者看得到">匯入 Excel（取代全部）</button>
+      <button id="btnExport">匯出 Excel</button>
+      <button id="btnDemo" hidden>Demo 模式</button>
+      <input type="file" id="fileIn" accept=".xlsx,.xls" hidden>
+    </div>
+  </header>
+  <div class="toolbar">
+    <div class="seg" id="lineSeg" role="group" aria-label="產品線"><button data-l="">全部</button><button data-l="SMT">SMT</button><button data-l="創控">創控</button></div>
+    <label>我是 <select id="meSel"><option value="">（選名字）</option></select></label>
+    <label><input type="checkbox" id="mineOnly"> 只看我負責的</label>
+    <span class="note" id="viewNote"></span>
+  </div>
+  <div class="status" id="status">連線資料庫中…</div>
+
+  <section class="kpis" id="kpis" aria-label="摘要"></section>
+  <section class="dash">
+    <div class="panel chart"><h3>近 8 週 ISSUE 新增與結案</h3><div id="trend"></div></div>
+    <div class="panel"><h3>機台狀況</h3><div class="models" id="models"></div><div class="mini" id="attention" style="margin-top:8px"></div>
+      <h3 style="margin-top:12px">各人手上</h3><div id="load"></div></div>
+    <div class="panel span2"><h3>最近更新</h3><div class="recent" id="recent"></div></div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-issues" aria-selected="true">ISSUE 追蹤</button>
+    <button class="tab" role="tab" id="tab-todos" aria-selected="false">待辦事項 <span class="cnt" id="cntTodo"></span></button>
+    <button class="tab" role="tab" id="tab-machines" aria-selected="false">機台總覽</button>
+    <button class="tab" role="tab" id="tab-pm" aria-selected="false">月保養 <span class="cnt" id="cntPm"></span></button>
+    <button class="tab" role="tab" id="tab-parts" aria-selected="false">換 parts 紀錄</button>
+    <button class="tab" role="tab" id="tab-howto" aria-selected="false">如何 30 分鐘複製</button>
+  </nav>
+
+  <section id="view-todos" hidden style="display:grid;gap:12px">
+    <div class="quickadd">
+      <input id="qtTitle" placeholder="快速新增待辦，例如：寄 MY700 保養報告給客戶">
+      <input type="date" id="qtDue" aria-label="到期日">
+      <button class="primary" id="qtAdd">加入</button>
+      <button id="btnNewTodo">詳細新增…</button>
+    </div>
+    <div class="filters">
+      <input type="search" id="qT" placeholder="搜尋待辦、客戶、備註…">
+      <select id="fTState"><option value="todo">未完成</option><option value="today">今天到期</option><option value="over">已逾期</option><option value="done">已完成</option><option value="all">全部</option></select>
+      <select id="fOwnerT"><option value="">全部負責人</option></select>
+    </div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--open)"></i>未完成</span>
+      <span><i class="sw" style="background:var(--soon)"></i>3 天內到期</span>
+      <span><i class="sw" style="background:var(--over)"></i>已逾期</span>
+      <span class="note">勾選左邊方塊就完成。</span>
+    </div>
+    <div class="hint">← 表格可以左右滑動看更多欄位 →</div><div class="tablebox"><table>
+      <thead><tr><th>完成</th><th>待辦事項</th><th>優先</th><th>客戶 / 機台</th><th>相關 ISSUE</th><th>到期日</th><th>負責</th><th>備註</th><th>完成日</th></tr></thead>
+      <tbody id="tbT"></tbody>
+    </table></div>
+  </section>
+
+  <section id="view-pm" hidden style="display:grid;gap:12px">
+    <div class="filters">
+      <button id="pmPrev" aria-label="上個月">◀</button><input type="month" id="pmMonth" aria-label="月份"><button id="pmNext" aria-label="下個月">▶</button>
+      <input type="search" id="qPm" placeholder="搜尋客戶、Site、機台編號…">
+      <select id="fPmState"><option value="">全部</option><option value="todo">本月未做</option><option value="done">本月已做</option></select>
+    </div>
+    <div class="pmsum" id="pmSum"></div>
+    <div class="legend">
+      <span><b style="color:var(--ok)">✓</b> 本月已保養</span>
+      <span><i class="sw" style="background:var(--open)"></i>本月還沒做</span>
+      <span><i class="sw" style="background:var(--soon)"></i>月底前 7 天還沒做</span>
+      <span><i class="sw" style="background:var(--over)"></i>該月已過還沒做</span>
+      <span class="note">在機台資料勾「固定月保養」就會出現在這裡。點一列記錄或查看保養內容。</span>
+    </div>
+    <div class="hint">← 表格可以左右滑動看更多欄位 →</div><div class="tablebox"><table>
+      <thead><tr><th></th><th>客戶 / Site</th><th>型號</th><th>機台編號</th><th>本月保養日</th><th>上次保養</th><th>負責</th><th>模組 / STD</th><th>備註</th></tr></thead>
+      <tbody id="tbPm"></tbody>
+    </table></div>
+  </section>
+
+  <section id="view-parts" hidden style="display:grid;gap:12px">
+    <div class="filters">
+      <input type="search" id="qP" placeholder="搜尋料號、品名、客戶、原因…">
+      <select id="fCustP"><option value="">全部客戶</option></select>
+      <button class="primary" id="btnNewPart">＋ 新增換 parts 紀錄</button>
+    </div>
+    <div class="note" id="partsSum"></div>
+    <div class="hint">← 表格可以左右滑動看更多欄位 →</div><div class="tablebox"><table>
+      <thead><tr><th>更換日期</th><th>客戶</th><th>型號</th><th>序號</th><th>料號</th><th>品名</th><th>數量</th><th>更換原因</th><th>相關 ISSUE</th><th>工程師</th><th>備註</th></tr></thead>
+      <tbody id="tbP"></tbody>
+    </table></div>
+  </section>
+
+  <section id="view-issues" class="grid-view" style="display:grid;gap:12px">
+    <div class="filters">
+      <input type="search" id="qI" placeholder="搜尋客戶、型號、序號、現象、對策…">
+      <select id="fState">
+        <option value="todo">未結案</option><option value="over">已逾期</option><option value="soon">7 天內到期</option>
+        <option value="done">已結案</option><option value="all">全部</option>
+      </select>
+      <select id="fCustI"><option value="">全部客戶</option></select>
+      <select id="fOwnerI"><option value="">全部工程師</option></select>
+    </div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--open)"></i>處理中</span>
+      <span><i class="sw" style="background:var(--soon)"></i>7 天內到期</span>
+      <span><i class="sw" style="background:var(--over)"></i>已逾期</span>
+      <span><b style="color:var(--ok)">✓</b> 已結案（填結案日期或狀態 Closed）</span>
+    </div>
+    <div class="hint">← 表格可以左右滑動看更多欄位 →</div><div class="tablebox"><table>
+      <thead><tr><th></th><th>No.</th><th>開立日期</th><th>客戶</th><th>型號</th><th>序號</th><th>現象</th><th>原因</th><th>處理對策 / 進度</th><th>優先</th><th>Due Day</th><th>負責</th><th>狀態</th><th>結案日期</th></tr></thead>
+      <tbody id="tbI"></tbody>
+    </table></div>
+  </section>
+
+  <section id="view-machines" hidden style="display:grid;gap:12px">
+    <div class="filters">
+      <input type="search" id="qM" placeholder="搜尋客戶、型號、序號、工程師…">
+      <select id="fCustM"><option value="">全部客戶</option></select>
+      <select id="fModelM"><option value="">全部型號</option></select>
+      <select id="fOwnerM"><option value="">全部負責工程師</option></select>
+      <label class="note"><input type="checkbox" id="fAbn"> 只看異常 / 有 issue</label>
+      <button id="btnNewMachine">＋ 新增機台</button>
+    </div>
+    <div class="legend">
+      <span><i class="sw" style="background:var(--open)"></i>有待處理 issue</span>
+      <span><i class="sw" style="background:var(--soon)"></i>7 天內到期</span>
+      <span><i class="sw" style="background:var(--over)"></i>已逾期</span>
+      <span><i class="sw" style="background:var(--down)"></i>停機 / 異常</span>
+      <span><b style="color:var(--ok)">✓</b> 正常</span>
+      <span class="note">「待處理 issue」由 ISSUE 追蹤自動帶入，不用重複填。</span>
+    </div>
+    <div class="hint">← 表格可以左右滑動看更多欄位 →</div><div class="tablebox"><table>
+      <thead><tr><th></th><th>No.</th><th>客戶</th><th>型號</th><th>序號</th><th>現地工程師</th><th>Backup</th><th>設備狀態</th><th>SVC 合約</th><th>待處理 issue</th><th>Due Day</th><th>負責</th><th>Remark</th></tr></thead>
+      <tbody id="tbM"></tbody>
+    </table></div>
+  </section>
+
+  <section id="view-howto" hidden class="howto">
+    <div class="panel">
+      <h3>如何 30 分鐘複製到你的單位</h3>
+      <p style="margin:0">只要一份機台清單就能開始用，不用安裝任何軟體。</p>
+    </div>
+    <ol>
+      <li><b>1. 下載空白匯入範本（約 1 分鐘）</b>範本有 4 個分頁：SMT客戶（機台清單）、ISSUE整理、待辦事項、換parts。標題列的欄位名稱請不要改，系統靠它對欄位。<div style="margin-top:6px"><button class="primary" id="btnTemplate">下載空白 Excel 匯入範本</button></div></li>
+      <li><b>2. 填機台清單（約 15 分鐘）</b>在「SMT客戶」分頁每台機台填一列：客戶名稱、設備型號、設備序號、負責工程師是必填，其他可以之後再補。設備狀態請用下拉選項的文字。</li>
+      <li><b>3. 貼上現有案件（選填，約 10 分鐘）</b>手上有進行中的 ISSUE、待辦或換件紀錄，就貼到對應分頁。ISSUE 會依「客戶名稱 + 設備型號 + 設備序號」自動連到機台。</li>
+      <li><b>4. 匯入（1 分鐘，限管理者）</b>按上方「匯入 Excel（取代全部）」選擇檔案（這個按鈕只有管理者看得到）。「產品線」欄填 SMT 或 創控，沒填就當 SMT，確認筆數後按「取代全部並匯入」。檔案裡有的分頁才會被取代，沒有的分頁保持不變。</li>
+      <li><b>5. 分享給同事（2 分鐘）</b>用頁面右上角的分享選單，把同事加成可以編輯的成員（Contributor 以上）。大家看到的是同一份即時資料。</li>
+      <li><b>6. 開始用</b>新案件用「AI 快速建單」貼上客戶訊息；每週五按「AI 週報」複製給主管；需要留底時按「匯出 Excel」。</li>
+    </ol>
+    <div class="panel">
+      <h3>欄位對照</h3>
+      <div class="tablebox"><table>
+        <thead><tr><th>分頁</th><th>必填欄位</th><th>說明</th></tr></thead>
+        <tbody>
+          <tr><td>SMT客戶</td><td>客戶名稱、設備型號、設備序號</td><td>一台機台一列。「待處理issue」「Due Day」匯入時會忽略，系統從 ISSUE 自動帶出。</td></tr>
+          <tr><td>ISSUE整理</td><td>客戶名稱、待處理issue(現象)</td><td>處理狀態用 Open / 處理中 / 待料 / 待客戶確認 / Closed；有結案日期就算結案。優先用 高 / 中 / 低。</td></tr>
+          <tr><td>待辦事項</td><td>待辦事項</td><td>「完成」欄填 ✓ 代表已完成；「相關 ISSUE」填 #編號 會自動連結。</td></tr>
+          <tr><td>換parts</td><td>料號或品名</td><td>「客戶名稱 + 設備序號」對得到機台就會出現在該機台的紀錄裡。</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="panel">
+      <h3>注意事項</h3>
+      <ul style="margin:0;padding-left:20px;display:grid;gap:4px">
+        <li>加了敏感度標籤（加密）的 Excel 讀不到，請另存一份沒有標籤的檔案再匯入。</li>
+        <li>貼進 AI 的客戶訊息請先遮蔽個資與機密，AI 只用來整理欄位與寫週報。</li>
+        <li>這是工作版，放的是真實資料，請不要分享給組外的人；投稿與 Demo 請用另一份 Demo 版。</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<datalist id="dlOwners"></datalist>
+<datalist id="dlCust"></datalist>
+<div id="modalRoot"></div>
+
+<script>
+const STATUS=['正常運作中','停機，待料中','停機，維修中','部分功能異常','保養中'];
+const SVC=['有效','即將到期','已到期','洽談中','N/A'];
+const STATES=['Open','處理中','待料','待客戶確認','Closed'];
+let pms=[],gotPm=false;
+let machines=[],issues=[],todos=[],parts=[],db=null,sample=null,downloads=null,canWrite=true;
+let gotM=false,gotI=false,gotT=false,gotP=false;
+const PRI=['高','中','低'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>d?`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`:'';
+const todayStr=()=>fmt(new Date());
+function pd(s){if(!s)return null;const m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);return m?new Date(+m[1],m[2]-1,+m[3]):null}
+function daysLeft(s){const d=pd(s);if(!d)return null;const t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/864e5)}
+const isDone=i=>i.state==='Closed'||!!i.closeDate;
+function level(i){if(isDone(i))return'done';const n=daysLeft(i.due);if(n!==null&&n<0)return'over';if(n!==null&&n<=7)return'soon';return'open'}
+const RANK={over:3,soon:2,open:1,done:0};
+const slash=s=>s?s.replace(/-/g,'/'):'';
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+const isNormal=s=>!s||s==='正常運作中';
+const mLabel=m=>[m.customer,m.model,m.serial].filter(Boolean).join('｜');
+
+/* ---------- 多人共用：產品線 / 個人檢視 / 修改紀錄 ---------- */
+const LINES=['SMT','創控'];
+function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+let curLine=LINES.includes(ls('smt-line'))?ls('smt-line'):'';
+let me=ls('smt-me')||'',mineOnly=ls('smt-mine')==='1';
+let userApi=null,myId=null,isAdmin=false;
+/* 連到機台的紀錄跟著機台的產品線；沒連機台就看自己的 line；都沒有當 SMT */
+function lineOf(r){if(!r)return'SMT';if(r.machineId){const m=machines.find(x=>x.id===r.machineId);if(m)return LINES.includes(m.line)?m.line:'SMT'}return LINES.includes(r.line)?r.line:'SMT'}
+const inLine=r=>!curLine||lineOf(r)===curLine;
+const VM=()=>machines.filter(inLine),VI=()=>issues.filter(inLine),VT=()=>todos.filter(inLine),VP=()=>parts.filter(inLine);
+const lnTag=r=>curLine?'':`<span class="ln${lineOf(r)==='創控'?' cc':''}">${esc(lineOf(r))}</span>`;
+const mine=(...names)=>!mineOnly||!me||names.includes(me);
+const lineSel=(id,val)=>`<label>產品線<select id="${id}">${LINES.map(l=>`<option${l===val?' selected':''}>${l}</option>`).join('')}</select></label>`;
+/* 產品線選單跟著機台：選了機台就鎖成機台的產品線 */
+function bindLine(selM,selL){const f=()=>{const mm=machines.find(x=>x.id===$(selM).value);if(mm){$(selL).value=lineOf(mm);$(selL).disabled=true;$(selL).title='跟著機台的產品線'}else{$(selL).disabled=false;$(selL).title=''}};f();$(selM).addEventListener('change',f)}
+function fmtTime(s){if(!s)return'';if(/^\d{4}-\d{2}-\d{2}$/.test(s))return slash(s);const d=new Date(s);if(isNaN(d))return String(s);return`${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`}
+const whoSpan=id=>id?`<span data-uid="${esc(id)}">…</span>`:'<span class="note">（未記錄）</span>';
+async function fillNames(root){const els=[...(root||document).querySelectorAll('[data-uid]')];if(!els.length)return;
+  if(!userApi){els.forEach(e=>e.textContent='某位同事');return}
+  const ps=await userApi.profiles([...new Set(els.map(e=>e.dataset.uid))]);
+  els.forEach(e=>{const p=ps[e.dataset.uid];e.textContent=p?(p.isMe?(p.name||'我')+'（我）':(p.name||'某位同事')):'某位同事'})}
+function metaHtml(r){if(!r||!r.id)return'<div class="meta note">新的一筆，儲存後會記錄建立者。</div>';
+  return`<div class="meta note">建立：${whoSpan(r.createdBy)}${r.createdAt?' · '+esc(fmtTime(r.createdAt)):''}　｜　最後修改：${whoSpan(r.updatedBy)}${r.updatedAt?' · '+esc(fmtTime(r.updatedAt)):''}</div><div class="conflict" id="conflict" hidden></div>`}
+/* 防覆蓋：打開後被別人改過（或刪掉），第一次按儲存只提醒，再按一次才覆蓋 */
+async function fetchCur(path){const [c,id]=path.split('/');
+  try{if(db){const s=await db.doc(path).get();const d=s&&typeof s.data==='function'?s.data():null;return d||null}}catch(e){}
+  const r=(listOf(c)||[]).find(x=>x.id===id);return r?strip(r):null}
+async function guardedWrite(path,o,base,btn){
+  if(base&&base.id&&!(btn&&btn.dataset.force)){
+    const cur=await fetchCur(path);
+    const changed=cur===null||((cur.updatedAt||'')!==(base.updatedAt||''));
+    if(changed){const box=$('#conflict');
+      if(box){box.hidden=false;box.innerHTML=cur===null?'這筆在你打開之後<b>被別人刪除了</b>。再按一次會用你的內容重新建立；不要的話按取消。'
+        :`這筆在你打開之後被 ${whoSpan(cur.updatedBy)} 在 ${esc(fmtTime(cur.updatedAt))} 修改過。再按一次會<b>用你的內容覆蓋</b>；想先看最新內容就按取消再打開。`;fillNames(box)}
+      document.querySelectorAll('#modalRoot [data-save]').forEach(b=>{b.dataset.force=1;if(b.dataset.label===undefined)b.dataset.label=b.textContent;b.textContent='再按一次覆蓋'});
+      toast('這筆被別人改過，再按一次才會覆蓋');return false}}
+  return write(path,o,{isNew:!(base&&base.id)})}
+
+function openIssuesOf(mid){return issues.filter(i=>i.machineId===mid&&!isDone(i))}
+function machineLevel(m){const op=openIssuesOf(m.id);let lv=op.reduce((a,i)=>RANK[level(i)]>RANK[a]?level(i):a,op.length?'open':'none');if(lv==='none'&&!isNormal(m.status))lv='down';return lv}
+
+/* ---------- render ---------- */
+function fillSelect(sel,vals,first){const cur=sel.value;sel.innerHTML=`<option value="">${first}</option>`+vals.map(v=>`<option>${esc(v)}</option>`).join('');if(vals.includes(cur))sel.value=cur}
+function uniq(a){return[...new Set(a.filter(Boolean))].sort((x,y)=>x.localeCompare(y,'zh-Hant'))}
+function modelGroup(m){const s=(m||'').toUpperCase();for(const k of['MY700','MY300','AOI','TOWER','MITAP'])if(s.startsWith(k))return k==='TOWER'?'Tower':k==='MITAP'?'MiTAP':k;return m?'其他':''}
+
+function render(){
+  const custs=uniq([...machines.map(m=>m.customer),...issues.map(i=>i.customer)]);
+  const owners=uniq([...machines.map(m=>m.owner),...issues.map(i=>i.owner)]);
+  fillSelect($('#fCustI'),custs,'全部客戶');fillSelect($('#fCustM'),custs,'全部客戶');
+  fillSelect($('#fOwnerI'),owners,'全部工程師');fillSelect($('#fOwnerM'),owners,'全部負責工程師');
+  fillSelect($('#fModelM'),uniq(machines.map(m=>modelGroup(m.model))),'全部型號');
+  $('#dlOwners').innerHTML=owners.map(o=>`<option value="${esc(o)}">`).join('');
+  $('#dlCust').innerHTML=custs.map(o=>`<option value="${esc(o)}">`).join('');
+  fillSelect($('#fOwnerT'),uniq([...owners,...todos.map(t=>t.owner)]),'全部負責人');
+  fillSelect($('#fCustP'),uniq([...custs,...parts.map(p=>p.customer)]),'全部客戶');
+  const people=uniq([...owners,...machines.flatMap(m=>[m.siteEng,m.backupEng]),...todos.map(t=>t.owner),...parts.map(p=>p.owner),me]);
+  fillSelect($('#meSel'),people,'（選名字）');$('#meSel').value=me;
+  document.querySelectorAll('#lineSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===curLine));
+  $('#mineOnly').checked=mineOnly;
+  $('#viewNote').textContent=mineOnly&&!me?'先在「我是」選你的名字':(mineOnly?`ISSUE、待辦、機台、換 parts 只列 ${me} 負責的`:'');
+  renderKpis();renderIssues();renderMachines();renderTodos();renderParts();renderPm();renderLoad();renderRecent();
+  $('#demoBadge').hidden=!(machines.length&&machines.every(m=>m.demo));
+}
+/* ---------- todos ---------- */
+function todoLevel(t){if(t.done)return'done';const n=daysLeft(t.due);if(n!==null&&n<0)return'over';if(n!==null&&n<=3)return'soon';return'open'}
+const issueLabel=id=>{const i=issues.find(x=>x.id===id);return i?`#${i.no} ${i.symptom||''}`:''};
+const machineText=(mid,c)=>{const m=machines.find(x=>x.id===mid);return m?mLabel(m):(c||'')};
+function renderTodos(){
+  const open=VT().filter(t=>!t.done);$('#cntTodo').textContent=open.length||'';
+  const q=$('#qT').value.trim().toLowerCase(),f=$('#fTState').value,o=$('#fOwnerT').value;
+  let rows=VT().filter(t=>{const lv=todoLevel(t);if(!mine(t.owner))return false;
+    if(f==='todo'&&t.done)return false;if(f==='done'&&!t.done)return false;if(f==='over'&&lv!=='over')return false;if(f==='today'&&(t.done||daysLeft(t.due)!==0))return false;
+    if(o&&t.owner!==o)return false;if(q&&![t.title,t.note,t.customer,machineText(t.machineId),t.owner].join(' ').toLowerCase().includes(q))return false;return true});
+  const pr=t=>PRI.indexOf(t.priority||'中');
+  rows.sort((a,b)=>{if(!!a.done!==!!b.done)return a.done?1:-1;if(!a.done){const d=(a.due||'9999').localeCompare(b.due||'9999');return d||pr(a)-pr(b)}return(b.doneDate||'').localeCompare(a.doneDate||'')});
+  const tb=$('#tbT');
+  if(!rows.length){tb.innerHTML=`<tr><td colspan="9"><div class="empty">${todos.length?'<b>沒有符合條件的待辦</b>':(gotT?'<b>還沒有待辦事項</b>在上面輸入一句話按「加入」就能新增，也可以從 ISSUE 或機台直接建立。':'<b>載入中…</b>')}</div></td></tr>`;return}
+  tb.innerHTML=rows.map(t=>{const lv=todoLevel(t);return`<tr class="lv-${lv}" data-t="${esc(t.id)}">
+    <td class="chk"><input type="checkbox" data-done="${esc(t.id)}" ${t.done?'checked':''} aria-label="完成"${canWrite?'':' disabled'}></td>
+    <td class="ttl pre">${esc(t.title)}</td><td><span class="pri ${t.priority==='高'?'p-high':t.priority==='低'?'p-low':''}">${esc(t.priority||'中')}</span></td>
+    <td>${lnTag(t)}${esc(machineText(t.machineId,t.customer))}</td><td class="pre">${esc(issueLabel(t.issueId))}</td>
+    <td class="mono">${t.due?esc(slash(t.due))+(t.done?'':(()=>{const n=daysLeft(t.due);return`<span class="due">${n<0?`逾期 ${-n} 天`:n===0?'今天':`剩 ${n} 天`}</span>`})()):''}</td>
+    <td>${esc(t.owner)}</td><td class="pre">${esc(t.note)}</td><td class="mono">${esc(slash(t.doneDate))}</td></tr>`}).join('');
+}
+function renderParts(){
+  const q=$('#qP').value.trim().toLowerCase(),c=$('#fCustP').value;
+  let rows=VP().filter(p=>{if(c&&p.customer!==c)return false;if(!mine(p.owner))return false;if(q&&![p.customer,p.model,p.serial,p.partNo,p.partName,p.reason,p.note,p.owner].join(' ').toLowerCase().includes(q))return false;return true});
+  rows.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const y=String(new Date().getFullYear());const vp=VP(),thisYear=vp.filter(p=>(p.date||'').startsWith(y));
+  $('#partsSum').textContent=vp.length?`共 ${vp.length} 筆紀錄，${y} 年 ${thisYear.length} 筆、${thisYear.reduce((a,p)=>a+(+p.qty||0),0)} 件。`:'';
+  const tb=$('#tbP');
+  if(!rows.length){tb.innerHTML=`<tr><td colspan="11"><div class="empty">${parts.length?'<b>沒有符合條件的紀錄</b>':(gotP?'<b>還沒有換 parts 紀錄</b>按「＋ 新增換 parts 紀錄」，或在 ISSUE 裡按「記錄換 parts」。':'<b>載入中…</b>')}</div></td></tr>`;return}
+  tb.innerHTML=rows.map(p=>`<tr data-p="${esc(p.id)}"><td class="mono">${esc(slash(p.date))}</td><td>${lnTag(p)}${esc(p.customer)}</td><td>${esc(p.model)}</td><td class="mono">${esc(p.serial)}</td>
+    <td class="mono">${esc(p.partNo)}</td><td>${esc(p.partName)}</td><td class="mono">${esc(p.qty)}</td><td class="pre">${esc(p.reason)}</td><td class="pre">${esc(issueLabel(p.issueId))}</td><td>${esc(p.owner)}</td><td class="pre">${esc(p.note)}</td></tr>`).join('');
+}
+function weekStart(d){const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function avgDays(list){const c=(list||issues).filter(i=>isDone(i)&&pd(i.openDate)&&pd(i.closeDate));if(!c.length)return null;return c.reduce((a,i)=>a+Math.max(0,(pd(i.closeDate)-pd(i.openDate))/864e5),0)/c.length}
+function renderKpis(){
+  const VIs=VI(),VTs=VT();
+  const real=VM().filter(m=>m.customer&&m.model);
+  const abn=real.filter(m=>machineLevel(m)!=='none').length;
+  const todo=VIs.filter(i=>!isDone(i));
+  const over=todo.filter(i=>level(i)==='over').length, soon=todo.filter(i=>level(i)==='soon').length;
+  const ws=weekStart(new Date()),wk=VIs.filter(i=>pd(i.openDate)&&pd(i.openDate)>=ws).length;
+  const av=avgDays(VIs),nClosed=VIs.length-todo.length;
+  const k=[['未結案 ISSUE',todo.length,todo.length?'open big':'big','todo',''],['已逾期',over,over?'over big':'big','over',''],
+    ['本週新增',wk,'big','all',`${slash(fmt(ws)).slice(5)} 起`],['平均處理天數',av===null?'—':av.toFixed(1),'big','done',nClosed?`已結案 ${nClosed} 筆`:'尚無結案'],
+    ['7 天內到期',soon,soon?'soon':'','soon',''],['機台數',real.length,'','machines',`正常 ${real.length-abn} 台`],['異常 / 有 issue',abn,abn?'open':'','abn',''],
+    ['待辦未完成',VTs.filter(t=>!t.done).length,VTs.some(t=>todoLevel(t)==='over')?'over':VTs.some(t=>!t.done)?'open':'','todos','']];
+  {const pmM=VM().filter(m=>m.pmMonthly),ym=fmt(new Date()).slice(0,7),dn=pmM.filter(m=>pmOf(m.id,ym)).length,left=pmM.length-dn,dl=daysToMonthEnd();
+   if(pmM.length)k.push(['本月月保養',`${dn}/${pmM.length}`,left?(dl<=7?'soon':'open'):'','pm',left?`還有 ${left} 台・月底剩 ${dl} 天`:'本月全部完成'])}
+  $('#kpis').innerHTML=k.map(([l,v,c,go,sub])=>`<button class="kpi ${c}" data-go="${go}"><b>${v}</b><span>${l}</span>${sub?`<small>${esc(sub)}</small>`:''}</button>`).join('');
+  renderTrend();
+  const att=[...todo].sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')).filter(i=>level(i)!=='open').slice(0,4);
+  $('#attention').innerHTML=att.length?'<span class="note">需要優先處理</span>'+att.map(i=>`<div><b style="color:var(--${level(i)==='over'?'over':'soon'}-chip)">${level(i)==='over'?'逾期':'即將到期'}</b>　${lnTag(i)}${esc(i.customer)} ${esc(i.serial||i.model)}：${esc(i.symptom)}　<span class="mono note">${esc(slash(i.due))}</span></div>`).join(''):'<span class="note">沒有逾期或 7 天內到期的 ISSUE。</span>';
+  const g={};real.forEach(m=>{const k=modelGroup(m.model);g[k]=g[k]||{n:0,s:0};g[k].n++;if((m.status||'').startsWith('停機'))g[k].s++});
+  $('#models').innerHTML='<span>機台數量：</span>'+Object.entries(g).map(([k,v])=>`<span>${esc(k)} <em>${v.n}</em>${v.s?` <span class="stop">停機 ${v.s}</span>`:''}</span>`).join('');
+}
+function renderTrend(){
+  const w0=weekStart(new Date());const weeks=[];for(let k=7;k>=0;k--){const s=new Date(w0);s.setDate(s.getDate()-7*k);const e=new Date(s);e.setDate(e.getDate()+7);weeks.push({s,e})}
+  const VIs=VI();const cnt=(f,w)=>VIs.filter(i=>{const d=pd(i[f]);return d&&d>=w.s&&d<w.e}).length;
+  const rows=weeks.map(w=>({w,n:cnt('openDate',w),c:cnt('closeDate',w)}));
+  const mx=Math.max(2,...rows.map(r=>Math.max(r.n,r.c))),W=560,H=170,L=28,B=140,T=22,bw=(W-L-8)/8;
+  const y=v=>B-(B-T)*v/mx,ticks=[0,Math.ceil(mx/2),mx];
+  let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="近 8 週 ISSUE 新增與結案">`;
+  ticks.forEach(t=>{svg+=`<line x1="${L}" x2="${W-4}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${t}</text>`});
+  rows.forEach((r,k)=>{const x=L+k*bw+bw*.18,b=bw*.3;
+    svg+=`<rect x="${x}" y="${y(r.n)}" width="${b}" height="${B-y(r.n)}" rx="2" fill="var(--accent)"><title>新增 ${r.n}</title></rect>`;
+    svg+=`<rect x="${x+b+2}" y="${y(r.c)}" width="${b}" height="${B-y(r.c)}" rx="2" fill="var(--ok)"><title>結案 ${r.c}</title></rect>`;
+    svg+=`<text x="${x+b+1}" y="${B+16}" text-anchor="middle" font-size="11" fill="var(--muted)">${r.w.s.getMonth()+1}/${r.w.s.getDate()}</text>`});
+  svg+=`<rect x="${L}" y="4" width="10" height="10" rx="2" fill="var(--accent)"/><text x="${L+14}" y="13" font-size="11" fill="var(--fg)">新增</text><rect x="${L+52}" y="4" width="10" height="10" rx="2" fill="var(--ok)"/><text x="${L+66}" y="13" font-size="11" fill="var(--fg)">結案</text></svg>`;
+  $('#trend').innerHTML=svg;
+}
+function renderLoad(){
+  const oi=VI().filter(i=>!isDone(i)),ot=VT().filter(t=>!t.done);
+  const names=uniq([...oi.map(i=>i.owner),...ot.map(t=>t.owner)]);
+  const rows=names.map(n=>[n,oi.filter(i=>i.owner===n).length,ot.filter(t=>t.owner===n).length]);
+  const ui=oi.filter(i=>!i.owner).length,ut=ot.filter(t=>!t.owner).length;if(ui||ut)rows.push(['',ui,ut]);
+  rows.sort((a,b)=>(b[1]+b[2])-(a[1]+a[2]));
+  $('#load').innerHTML=rows.length?`<table class="load"><thead><tr><th>工程師</th><th style="text-align:right">未結 ISSUE</th><th style="text-align:right">未完成待辦</th></tr></thead><tbody>${rows.map(([n,a,b])=>`<tr data-owner="${esc(n)}" title="點一下看 ${esc(n||'未指派')} 的未結 ISSUE"><td>${n?esc(n):'<span class="note">未指派</span>'}${n&&n===me?' <span class="note">（我）</span>':''}</td><td class="n">${a}</td><td class="n">${b}</td></tr>`).join('')}</tbody></table>`:'<span class="note">目前沒有未結 ISSUE 或未完成待辦。</span>'}
+const KIND={machines:'機台',issues:'ISSUE',todos:'待辦',parts:'換 parts',pms:'月保養'};
+function recTitle(c,r){return c==='machines'?mLabel(r):c==='issues'?`#${r.no} ${r.customer||''}｜${r.symptom||''}`:c==='todos'?(r.title||''):c==='pms'?`${pmMachineText(r)}｜${slash(r.date)}`:`${r.partName||r.partNo||''}｜${r.customer||''}`}
+const tsOf=r=>{const s=r.updatedAt||r.createdAt||'';const d=new Date(/^\d{4}-\d{2}-\d{2}$/.test(s)?s+'T00:00:00':s);return isNaN(d)?0:+d};
+function renderRecent(){
+  const all=[...VM().map(r=>['machines',r]),...VI().map(r=>['issues',r]),...VT().map(r=>['todos',r]),...VP().map(r=>['parts',r]),...pms.filter(inLine).map(r=>['pms',r])];
+  const top=all.sort((a,b)=>tsOf(b[1])-tsOf(a[1])).slice(0,10);
+  $('#recent').innerHTML=top.length?top.map(([c,r])=>`<button data-c="${c}" data-id="${esc(r.id)}"><span class="k">${KIND[c]}</span><span class="t">${lnTag(r)}${esc(recTitle(c,r))}</span><span class="w">${whoSpan(r.updatedBy)} · ${esc(fmtTime(r.updatedAt||r.createdAt))}</span></button>`).join(''):'<span class="note">還沒有資料。</span>';
+  fillNames($('#recent'))}
+function openRec(c,id){const r=(listOf(c)||[]).find(x=>x.id===id);if(!r){toast('這筆已經不存在');return}
+  ({machines:machineModal,issues:issueModal,todos:todoModal,parts:partModal,pms:pmModal})[c](r)}
+/* ---------- 月保養（欄位照 MiTAP 月保養作業紀錄表） ---------- */
+const PM_FIELDS=[['module','模組'],['std','STD'],['moa','Parts更換_MOA晶片'],['otherParts','Parts更換_其他'],['report','Service_report'],
+  ['Sensor_Module_count','Sensor_Module_count'],['Sensor_Module_HR','Sensor_Module_HR'],['STD_psi','STD_psi'],['Viewer_Press_sec','Viewer_Press_sec'],['N2_psi','N2調壓_psi'],
+  ['Manifold_Flow1','Manifold_Flow1'],['Manifold_Flow2','Manifold_Flow2'],['Manifold_Flow3','Manifold_Flow3'],['MOA_pump','MOA_pump'],['MITAP_RH','MITAP_RH'],
+  ['MITAP_Temp','MITAP_Temp'],['MITAP_GC1','MITAP_GC1'],['MITAP_GC3','MITAP_GC3'],['MITAP_3WAY','MITAP_3WAY']];
+const pmOf=(mid,ym)=>pms.filter(x=>x.machineId===mid&&(x.date||'').startsWith(ym)).sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0]||null;
+const pmLast=(mid,before)=>pms.filter(x=>x.machineId===mid&&x.date&&(!before||x.date<before)).sort((a,b)=>b.date.localeCompare(a.date))[0]||null;
+function daysToMonthEnd(){const t=new Date();t.setHours(0,0,0,0);const e=new Date(t.getFullYear(),t.getMonth()+1,0);return Math.round((e-t)/864e5)}
+const pmMachineText=r=>{const m=machines.find(x=>x.id===r.machineId);return m?mLabel(m):'（機台已刪除）'};
+function monthsAgo(d){const x=pd(d);if(!x)return'';const t=new Date();const n=(t.getFullYear()-x.getFullYear())*12+t.getMonth()-x.getMonth();return n<=0?'本月':`${n} 個月前`}
+function pmLevel(m,ym){if(pmOf(m.id,ym))return'done';const cur=fmt(new Date()).slice(0,7);if(ym<cur)return'over';if(ym>cur)return'open';return daysToMonthEnd()<=7?'soon':'open'}
+function renderPm(){
+  const sel=$('#pmMonth');if(!sel.value)sel.value=fmt(new Date()).slice(0,7);const ym=sel.value;
+  const q=$('#qPm').value.trim().toLowerCase(),f=$('#fPmState').value;
+  const all=VM().filter(m=>m.pmMonthly);
+  const curYm=fmt(new Date()).slice(0,7),undoneNow=all.filter(m=>!pmOf(m.id,curYm)).length;$('#cntPm').textContent=undoneNow||'';
+  const dn=all.filter(m=>pmOf(m.id,ym)).length;
+  $('#pmSum').innerHTML=all.length?`${esc(ym.replace('-',' 年 '))} 月：已保養 ${dn} / ${all.length} 台${all.length-dn?`，<span style="color:var(--over-chip)">還有 ${all.length-dn} 台沒做</span>`:'，全部完成'}${ym===curYm?` <span class="note">（月底剩 ${daysToMonthEnd()} 天）</span>`:''}`:'';
+  let rows=all.filter(m=>{if(!mine(m.owner,m.siteEng,m.backupEng))return false;const d=!!pmOf(m.id,ym);if(f==='todo'&&d)return false;if(f==='done'&&!d)return false;
+    if(q&&![m.customer,m.site,m.model,m.serial,m.owner,m.remark].join(' ').toLowerCase().includes(q))return false;return true});
+  rows.sort((a,b)=>(a.ord??999)-(b.ord??999));
+  const tb=$('#tbPm');
+  if(!rows.length){tb.innerHTML=`<tr><td colspan="9"><div class="empty">${all.length?'<b>沒有符合條件的機台</b>':(gotM?'<b>還沒有固定月保養的機台</b>在機台資料勾「固定月保養」就會出現在這裡。':'<b>載入中…</b>')}</div></td></tr>`;return}
+  tb.innerHTML=rows.map(m=>{const r=pmOf(m.id,ym),lv=pmLevel(m,ym),last=pmLast(m.id,ym+'-01');
+    return`<tr class="lv-${lv==='done'?'none':lv}" data-pm-m="${esc(m.id)}"${r?` data-pm="${esc(r.id)}"`:''}><td class="warn${lv==='done'?' okm':''}">${lv==='done'?'✓':'⚠'}</td>
+    <td>${lnTag(m)}${esc(m.customer)}</td><td>${esc(m.model)}</td><td class="mono">${esc(m.serial)}</td>
+    <td class="mono">${r?esc(slash(r.date)):'<b>未做</b>'}</td><td class="mono">${last?esc(slash(last.date))+`<span class="due">${monthsAgo(last.date)}</span>`:'<span class="note">無紀錄</span>'}</td>
+    <td>${esc((r&&r.owner)||m.owner)}</td><td class="pre">${r?esc([r.module,r.std].filter(Boolean).join(' ／ ')):''}</td><td class="pre">${esc((r&&r.note)||m.remark)}</td></tr>`}).join('')}
+function pmModal(it,prefill){
+  const isNew=!it;const r=it?{...it}:{date:todayStr(),owner:me||'',...(prefill||{})};
+  const m0=machines.find(x=>x.id===r.machineId);if(isNew&&m0&&!r.owner)r.owner=m0.owner||'';
+  const pmM=[...machines].filter(x=>x.pmMonthly||x.id===r.machineId).sort((a,b)=>(a.ord??999)-(b.ord??999));
+  const m=modal(`<h2>${isNew?'記錄月保養':'月保養紀錄'}</h2>
+  <div class="grid">
+    <label class="full">機台<select id="pm_m">${pmM.map(x=>`<option value="${esc(x.id)}"${x.id===r.machineId?' selected':''}>${esc(mLabel(x))}</option>`).join('')}</select></label>
+    <label>PM 日期<input type="date" id="pm_date" value="${esc(r.date)}"></label>
+    <label>工程師<input id="pm_owner" list="dlOwners" value="${esc(r.owner)}"></label>
+  </div>
+  <div class="full"><span class="note">保養數據（欄位跟 MiTAP 月保養紀錄表一樣，沒有就空著）</span>
+    <div class="pmgrid" style="margin-top:6px">${PM_FIELDS.map(([k,l])=>`<label>${esc(l)}<input id="pm_${k}" value="${esc(r[k])}"></label>`).join('')}</div></div>
+  <label class="full">備註<textarea id="pm_note" rows="2">${esc(r.note)}</textarea></label>
+  ${metaHtml(it)}
+  <div class="row">${isNew?'':'<button class="danger" id="pm_del">刪除</button>'}
+    <div class="actions"><button id="pm_cancel">取消</button><button class="primary" id="pm_save" data-save>儲存</button></div></div>`);
+  fillNames($('#modalRoot'));
+  $('#pm_cancel').onclick=closeModal;
+  $('#pm_save').onclick=async()=>{const o={...r};o.machineId=$('#pm_m').value;o.date=$('#pm_date').value;o.owner=$('#pm_owner').value.trim();o.note=$('#pm_note').value.trim();
+    PM_FIELDS.forEach(([k])=>o[k]=$('#pm_'+k).value.trim());
+    if(!o.machineId||!o.date){toast('請選機台並填 PM 日期');return}
+    const mm=machines.find(x=>x.id===o.machineId);o.line=mm?lineOf(mm):'創控';
+    const id=o.id||('pm'+Date.now().toString(36));delete o.id;
+    if(await guardedWrite('pms/'+id,o,it,$('#pm_save'))){closeModal();toast('已記錄月保養')}};
+  if($('#pm_del'))armDelete($('#pm_del'),async()=>{if(await remove('pms/'+r.id)){closeModal();toast('已刪除')}});
+  if(!canWrite)m.querySelectorAll('#pm_save,#pm_del').forEach(b=>b.disabled=true);
+}
+function dueCell(i){if(!i.due)return'';const n=daysLeft(i.due);let t='';if(!isDone(i)&&n!==null)t=n<0?`逾期 ${-n} 天`:n===0?'今天到期':`剩 ${n} 天`;return`${esc(slash(i.due))}${t?`<span class="due">${t}</span>`:''}`}
+const priChip=p=>p?`<span class="pri ${p==='高'?'p-high':p==='低'?'p-low':''}">${esc(p)}</span>`:'';
+function stChip(s){return s==='Closed'?`<span class="chip closed">Closed</span>`:`<span class="chip st">${esc(s||'Open')}</span>`}
+function eqChip(s){if(!s)return'';return isNormal(s)?`<span class="chip ok">${esc(s)}</span>`:`<span class="chip down">${esc(s)}</span>`}
+function renderIssues(){
+  const q=$('#qI').value.trim().toLowerCase(),f=$('#fState').value,c=$('#fCustI').value,o=$('#fOwnerI').value;
+  let rows=VI().filter(i=>{const lv=level(i);if(!mine(i.owner))return false;
+    if(f==='todo'&&lv==='done')return false;if(f==='done'&&lv!=='done')return false;if(f==='over'&&lv!=='over')return false;if(f==='soon'&&lv!=='soon')return false;
+    if(c&&i.customer!==c)return false;if(o&&i.owner!==o)return false;
+    if(q&&![i.customer,i.model,i.serial,i.symptom,i.cause,i.action,i.remark,i.owner].join(' ').toLowerCase().includes(q))return false;return true});
+  rows.sort((a,b)=>{const da=isDone(a),dbb=isDone(b);if(da!==dbb)return da?1:-1;if(!da)return(a.due||'9999').localeCompare(b.due||'9999');return(b.closeDate||'').localeCompare(a.closeDate||'')});
+  const tb=$('#tbI');
+  if(!rows.length){tb.innerHTML=`<tr><td colspan="14"><div class="empty">${issues.length?'<b>沒有符合條件的 ISSUE</b>換個篩選條件看看。':(gotI?'<b>還沒有 ISSUE</b>按「＋ 新增 ISSUE」，或用「匯入 Excel」把現有的整理表帶進來。':'<b>載入中…</b>')}</div></td></tr>`;return}
+  tb.innerHTML=rows.map(i=>{const lv=level(i);return`<tr class="lv-${lv}" data-i="${esc(i.id)}">
+    <td class="warn${lv==='done'?' okm':''}">${lv==='done'?'✓':'⚠'}</td><td class="mono">${esc(i.no)}</td><td class="mono">${esc(slash(i.openDate))}</td>
+    <td>${lnTag(i)}${esc(i.customer)}</td><td>${esc(i.model)}</td><td class="mono">${esc(i.serial)}</td>
+    <td class="pre">${esc(i.symptom)}</td><td class="pre">${esc(i.cause)}</td>
+    <td class="pre">${esc(i.action)}${i.log&&i.log.length?`<div class="note">最新：${esc(slash(i.log[i.log.length-1].d))} ${esc(i.log[i.log.length-1].t)}</div>`:''}</td>
+    <td>${priChip(i.priority)}</td><td class="mono">${dueCell(i)}</td><td>${esc(i.owner)}</td><td>${stChip(i.state)}</td><td class="mono">${esc(slash(i.closeDate))}</td></tr>`}).join('');
+}
+function renderMachines(){
+  const q=$('#qM').value.trim().toLowerCase(),c=$('#fCustM').value,md=$('#fModelM').value,o=$('#fOwnerM').value,abn=$('#fAbn').checked;
+  let rows=VM().sort((a,b)=>(a.ord??999)-(b.ord??999)).filter(m=>{if(!mine(m.owner,m.siteEng,m.backupEng))return false;
+    if(c&&m.customer!==c)return false;if(md&&modelGroup(m.model)!==md)return false;if(o&&m.owner!==o)return false;
+    if(abn&&machineLevel(m)==='none')return false;
+    if(q&&![m.customer,m.model,m.serial,m.siteEng,m.backupEng,m.owner,m.remark].join(' ').toLowerCase().includes(q))return false;return true});
+  const tb=$('#tbM');
+  if(!rows.length){tb.innerHTML=`<tr><td colspan="13"><div class="empty">${machines.length?'<b>沒有符合條件的機台</b>':(gotM?'<b>還沒有機台資料</b>按「＋ 新增機台」或「匯入 Excel」。':'<b>載入中…</b>')}</div></td></tr>`;return}
+  tb.innerHTML=rows.map((m,idx)=>{const lv=machineLevel(m);const op=openIssuesOf(m.id).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
+    return`<tr class="lv-${lv}" data-m="${esc(m.id)}"><td class="warn${lv==='none'?' okm':''}">${lv==='none'?'✓':'⚠'}</td><td class="mono">${idx+1}</td>
+    <td>${lnTag(m)}${esc(m.customer)}</td><td>${esc(m.model)}</td><td class="mono">${esc(m.serial)}</td><td>${esc(m.siteEng)}</td><td>${esc(m.backupEng)}</td>
+    <td>${eqChip(m.status)}</td><td>${esc(m.svc)}</td><td class="pre">${op.map(i=>esc(i.symptom)).join('<br>')}</td>
+    <td class="mono">${op[0]?dueCell(op[0]):''}</td><td>${esc(m.owner)}</td><td class="pre">${esc(m.remark)}</td></tr>`}).join('');
+}
+
+/* ---------- tabs & filters ---------- */
+const TABS=['issues','todos','machines','pm','parts','howto'];
+function showTab(t){TABS.forEach(k=>{$('#tab-'+k).setAttribute('aria-selected',k===t);$('#view-'+k).hidden=k!==t});try{localStorage.setItem('smt-tab',t)}catch(e){}}
+TABS.forEach(k=>$('#tab-'+k).onclick=()=>showTab(k));
+try{const s=localStorage.getItem('smt-tab');if(TABS.includes(s))showTab(s)}catch(e){}
+['#qT','#fTState','#fOwnerT'].forEach(s=>$(s).addEventListener('input',renderTodos));
+['#qP','#fCustP'].forEach(s=>$(s).addEventListener('input',renderParts));
+$('#tbT').addEventListener('click',async e=>{const cb=e.target.closest('input[data-done]');
+  if(cb){e.stopPropagation();const t=todos.find(x=>x.id===cb.dataset.done);if(!t)return;const done=cb.checked;
+    if(!(await write('todos/'+t.id,{...strip(t),done,doneDate:done?todayStr():'',updatedAt:new Date().toISOString()})))cb.checked=!done;else toast(done?'已完成':'已改回未完成');return}
+  const r=e.target.closest('tr[data-t]');if(r)todoModal(todos.find(t=>t.id===r.dataset.t))});
+$('#tbP').onclick=e=>{const r=e.target.closest('tr[data-p]');if(r)partModal(parts.find(p=>p.id===r.dataset.p))};
+async function quickAdd(){const title=$('#qtTitle').value.trim();if(!title){$('#qtTitle').focus();return}
+  if(await write('todos/t'+Date.now().toString(36),{title,line:curLine||'SMT',due:$('#qtDue').value,priority:'中',owner:me||'',note:'',done:false,doneDate:'',createdAt:todayStr(),updatedAt:new Date().toISOString()},{isNew:true})){$('#qtTitle').value='';$('#qtDue').value='';toast('已加入待辦')}}
+$('#qtAdd').onclick=quickAdd;$('#qtTitle').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)quickAdd()});
+$('#btnNewTodo').onclick=()=>todoModal(null);$('#btnNewPart').onclick=()=>partModal(null);
+['#qI','#fState','#fCustI','#fOwnerI'].forEach(s=>$(s).addEventListener('input',renderIssues));
+['#qM','#fCustM','#fModelM','#fOwnerM','#fAbn'].forEach(s=>$(s).addEventListener('input',renderMachines));
+$('#kpis').onclick=e=>{const b=e.target.closest('.kpi');if(!b)return;const g=b.dataset.go;
+  if(g==='machines'||g==='abn'){showTab('machines');$('#fAbn').checked=g==='abn';renderMachines()}
+  else if(g==='todos'){showTab('todos');$('#fTState').value='todo';renderTodos()}
+  else if(g==='pm'){showTab('pm');$('#pmMonth').value=fmt(new Date()).slice(0,7);$('#fPmState').value='todo';renderPm()}
+  else{showTab('issues');$('#fState').value=g;renderIssues()}};
+$('#lineSeg').onclick=e=>{const b=e.target.closest('button[data-l]');if(!b)return;curLine=b.dataset.l;lsSet('smt-line',curLine);render()};
+$('#meSel').onchange=()=>{me=$('#meSel').value;lsSet('smt-me',me);render()};
+$('#mineOnly').onchange=()=>{mineOnly=$('#mineOnly').checked;lsSet('smt-mine',mineOnly?'1':'0');render()};
+$('#recent').onclick=e=>{const b=e.target.closest('button[data-c]');if(b)openRec(b.dataset.c,b.dataset.id)};
+$('#load').onclick=e=>{const r=e.target.closest('tr[data-owner]');if(!r)return;showTab('issues');$('#fState').value='todo';
+  if(r.dataset.owner){fillSelect($('#fOwnerI'),uniq([...machines.map(m=>m.owner),...issues.map(i=>i.owner),r.dataset.owner]),'全部工程師');$('#fOwnerI').value=r.dataset.owner}else $('#fOwnerI').value='';
+  renderIssues();$('#view-issues').scrollIntoView({behavior:'smooth',block:'start'})};
+['#qPm','#fPmState','#pmMonth'].forEach(s=>$(s).addEventListener('input',renderPm));
+const shiftMonth=n=>{const [y,mo]=($('#pmMonth').value||fmt(new Date()).slice(0,7)).split('-').map(Number);const d=new Date(y,mo-1+n,1);$('#pmMonth').value=fmt(d).slice(0,7);renderPm()};
+$('#pmPrev').onclick=()=>shiftMonth(-1);$('#pmNext').onclick=()=>shiftMonth(1);
+$('#tbPm').onclick=e=>{const tr=e.target.closest('tr[data-pm-m]');if(!tr)return;
+  if(tr.dataset.pm){pmModal(pms.find(x=>x.id===tr.dataset.pm));return}
+  const ym=$('#pmMonth').value,cur=fmt(new Date()).slice(0,7);pmModal(null,{machineId:tr.dataset.pmM,date:ym===cur?todayStr():ym+'-01'})};
+$('#tbI').onclick=e=>{const r=e.target.closest('tr[data-i]');if(r)issueModal(issues.find(i=>i.id===r.dataset.i))};
+$('#tbM').onclick=e=>{const r=e.target.closest('tr[data-m]');if(r)machineModal(machines.find(m=>m.id===r.dataset.m))};
+
+/* ---------- modals ---------- */
+function closeModal(){$('#modalRoot').innerHTML=''}
+function modal(html){$('#modalRoot').innerHTML=`<div class="modal"><div class="dlg" role="dialog" aria-modal="true">${html}</div></div>`;const m=$('#modalRoot .modal');m.addEventListener('mousedown',e=>{if(e.target===m)closeModal()});return m}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+const opts=(list,cur)=>{const l=cur&&!list.includes(cur)?[cur,...list]:list;return l.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('')};
+function nextNo(){return issues.reduce((a,i)=>Math.max(a,+i.no||0),0)+1}
+function armDelete(btn,fn){btn.onclick=()=>{if(btn.dataset.armed){fn()}else{btn.dataset.armed=1;btn.textContent='再按一次確認刪除';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent='刪除'}},4000)}}}
+
+function issueModal(it,prefill){
+  const isNew=!it;const i=it?{...it,log:[...(it.log||[])]}:{id:'',no:nextNo(),openDate:todayStr(),state:'Open',status:'正常運作中',priority:'中',log:[],line:curLine||'SMT',...(prefill||{})};
+  const mopts=[...machines].sort((a,b)=>(a.ord??999)-(b.ord??999)).map(m=>`<option value="${esc(m.id)}"${m.id===i.machineId?' selected':''}>${esc(mLabel(m))}</option>`).join('');
+  const m=modal(`<h2>${isNew?'新增 ISSUE':'ISSUE #'+esc(i.no)}</h2>
+  <div class="grid">
+    <label class="full">機台<select id="e_m"><option value="">（不連結機台 / 手動填寫）</option>${mopts}</select></label>
+    ${lineSel('e_line',lineOf(i))}
+    <label>客戶名稱<input id="e_customer" list="dlCust" value="${esc(i.customer)}"></label>
+    <label>設備型號<input id="e_model" value="${esc(i.model)}"></label>
+    <label>設備序號<input id="e_serial" value="${esc(i.serial)}"></label>
+    <label>設備狀態<select id="e_status">${opts(STATUS,i.status)}</select></label>
+    <label>開立日期<input type="date" id="e_openDate" value="${esc(i.openDate)}"></label>
+    <label>Due Day<input type="date" id="e_due" value="${esc(i.due)}"></label>
+    <label>負責工程師<input id="e_owner" list="dlOwners" value="${esc(i.owner)}"></label>
+    <label>處理狀態<select id="e_state">${opts(STATES,i.state)}</select></label>
+    <label>優先<select id="e_priority">${opts(PRI,i.priority||'中')}</select></label>
+    <label>結案日期<input type="date" id="e_closeDate" value="${esc(i.closeDate)}"></label>
+    <label class="full">待處理 issue（現象）<textarea id="e_symptom" rows="2">${esc(i.symptom)}</textarea></label>
+    <label class="full">ISSUE 說明（原因）<textarea id="e_cause" rows="2">${esc(i.cause)}</textarea></label>
+    <label class="full">處理對策 / 進度<textarea id="e_action" rows="3">${esc(i.action)}</textarea></label>
+    <label class="full">Remark<input id="e_remark" value="${esc(i.remark)}"></label>
+  </div>
+  <div class="full"><span class="note">進度紀錄</span>
+    <div class="log" id="e_log">${i.log.map(l=>`<div><span>${esc(slash(l.d))}</span>${esc(l.t)}</div>`).join('')||'<div class="note">尚無紀錄</div>'}</div>
+    <div class="addlog" style="margin-top:6px"><input id="e_newlog" placeholder="例如：已聯絡原廠，預計 12/3 到場"><button id="e_addlog">加入紀錄</button></div>
+  </div>
+  <label class="note"><input type="checkbox" id="e_sync" checked> 儲存時同步更新機台的設備狀態</label>
+  ${metaHtml(it)}
+  <div class="row">${isNew?'':'<button class="danger" id="e_del">刪除</button>'}
+    <div class="actions">${isNew?'':'<button id="e_todo">＋ 待辦</button><button id="e_part">記錄換 parts</button>'}${isDone(i)?'':'<button id="e_close" data-save>今天結案</button>'}<button id="e_cancel">取消</button><button class="primary" id="e_save" data-save>儲存</button></div></div>`);
+  fillNames($('#modalRoot'));bindLine('#e_m','#e_line');
+  const pick=()=>{const mm=machines.find(x=>x.id===$('#e_m').value);if(!mm)return;$('#e_customer').value=mm.customer||'';$('#e_model').value=mm.model||'';$('#e_serial').value=mm.serial||'';if(!$('#e_owner').value)$('#e_owner').value=mm.owner||'';$('#e_status').value=mm.status||'正常運作中'};
+  $('#e_m').onchange=pick;
+  $('#e_addlog').onclick=()=>{const t=$('#e_newlog').value.trim();if(!t)return;i.log.push({d:todayStr(),t});$('#e_newlog').value='';$('#e_log').innerHTML=i.log.map(l=>`<div><span>${esc(slash(l.d))}</span>${esc(l.t)}</div>`).join('')};
+  $('#e_cancel').onclick=closeModal;
+  const collect=()=>{const o={...i};['customer','model','serial','status','openDate','due','owner','state','priority','closeDate','symptom','cause','action','remark'].forEach(k=>o[k]=$('#e_'+k).value.trim());o.machineId=$('#e_m').value||null;o.line=$('#e_line').value;const mm=machines.find(x=>x.id===o.machineId);if(mm)o.line=lineOf(mm);const t=$('#e_newlog').value.trim();if(t)o.log=[...o.log,{d:todayStr(),t}];return o};
+  const save=async(o,btn)=>{if(!o.customer&&!o.symptom){toast('至少填客戶名稱或現象');return}
+    if(o.closeDate&&o.state!=='Closed')o.state='Closed';
+    if(o.state==='Closed'&&!o.closeDate)o.closeDate=todayStr();
+    const id=o.id||('i'+Date.now().toString(36));delete o.id;o.updatedAt=new Date().toISOString();
+    if(!(await guardedWrite('issues/'+id,o,it,btn)))return;
+    if($('#e_sync').checked&&o.machineId){const mm=machines.find(x=>x.id===o.machineId);if(mm){let ns=o.status;
+      if(isDone(o)){const others=issues.filter(x=>x.machineId===mm.id&&x.id!==id&&!isDone(x));ns=others.length?mm.status:'正常運作中'}
+      if(ns&&ns!==mm.status)await write('machines/'+mm.id,{...strip(mm),status:ns,updatedAt:new Date().toISOString()})}}
+    closeModal();toast(isDone(o)?'已結案並儲存':'已儲存')};
+  $('#e_save').onclick=()=>save(collect(),$('#e_save'));
+  if($('#e_close'))$('#e_close').onclick=()=>{const o=collect();o.state='Closed';o.closeDate=o.closeDate||todayStr();save(o,$('#e_close'))};
+  if($('#e_del'))armDelete($('#e_del'),async()=>{if(await remove('issues/'+i.id)){closeModal();toast('已刪除')}});
+  if($('#e_todo'))$('#e_todo').onclick=()=>todoModal(null,{issueId:i.id,machineId:i.machineId,customer:i.customer,owner:i.owner,title:`${i.customer||''} ${i.symptom||''}：`,due:i.due});
+  if($('#e_part'))$('#e_part').onclick=()=>partModal(null,{issueId:i.id,machineId:i.machineId,customer:i.customer,model:i.model,serial:i.serial,owner:i.owner,reason:i.cause||i.symptom});
+  if(!canWrite)m.querySelectorAll('#e_save,#e_close,#e_del,#e_addlog').forEach(b=>b.disabled=true);
+}
+function machineModal(it){
+  const isNew=!it;const m0=it?{...it}:{status:'正常運作中',svc:'N/A',line:curLine||'SMT',ord:machines.reduce((a,x)=>Math.max(a,x.ord||0),0)+1};
+  const op=it?openIssuesOf(it.id):[];
+  const mt=it?todos.filter(t=>t.machineId===it.id&&!t.done):[];
+  const mp=it?parts.filter(p=>p.machineId===it.id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')):[];
+  const m=modal(`<h2>${isNew?'新增機台':esc(mLabel(m0))}</h2>
+  <div class="grid">
+    ${lineSel('m_line',lineOf(m0))}
+    <label>客戶名稱<input id="m_customer" list="dlCust" value="${esc(m0.customer)}"></label>
+    <label>設備型號<input id="m_model" value="${esc(m0.model)}" placeholder="例如 MY700 #3"></label>
+    <label>設備序號<input id="m_serial" value="${esc(m0.serial)}"></label>
+    <label>現地工程師<input id="m_siteEng" value="${esc(m0.siteEng)}"></label>
+    <label>Backup 工程師<input id="m_backupEng" value="${esc(m0.backupEng)}"></label>
+    <label>負責工程師<input id="m_owner" list="dlOwners" value="${esc(m0.owner)}"></label>
+    <label>設備狀態<select id="m_status">${opts(STATUS,m0.status)}</select></label>
+    <label>SVC 合約狀態<select id="m_svc">${opts(SVC,m0.svc)}</select></label>
+    <label>Site<input id="m_site" value="${esc(m0.site)}" placeholder="例如 MMT"></label>
+    <label>排序<input type="number" id="m_ord" value="${esc(m0.ord)}"></label>
+    <label class="note" style="align-self:end"><span><input type="checkbox" id="m_pm"${m0.pmMonthly?' checked':''}> 固定月保養</span></label>
+    <label class="full">Remark<input id="m_remark" value="${esc(m0.remark)}"></label>
+  </div>
+  ${it?`<div class="full"><span class="note">待處理 issue（${op.length}）</span>${op.map(i=>`<div>⚠ ${esc(i.symptom)}　<span class="mono note">Due ${esc(slash(i.due))}</span></div>`).join('')||'<div class="note">無</div>'}</div>
+  <div class="full mini"><span class="note">未完成待辦（${mt.length}）</span>${mt.map(t=>`<div>☐ ${esc(t.title)}　<span class="mono note">${esc(slash(t.due))}</span></div>`).join('')||'<div class="note">無</div>'}</div>
+  <div class="full mini"><span class="note">換 parts 紀錄（${mp.length}）</span>${mp.slice(0,5).map(p=>`<div><span class="mono note">${esc(slash(p.date))}</span>　${esc(p.partName||p.partNo)} × ${esc(p.qty)}　<span class="note">${esc(p.reason)}</span></div>`).join('')||'<div class="note">無</div>'}</div>`:''}
+  ${it&&it.pmMonthly?(()=>{const h=pms.filter(x=>x.machineId===it.id).sort((a,b)=>(b.date||'').localeCompare(a.date||''));return`<div class="full mini"><span class="note">月保養紀錄（${h.length}）</span>${h.slice(0,6).map(x=>`<div><span class="mono note">${esc(slash(x.date))}</span>　${esc(x.owner||'')}　<span class="note">${esc(x.note||'')}</span></div>`).join('')||'<div class="note">無</div>'}</div>`})():''}
+  ${metaHtml(it)}
+  <div class="row">${isNew?'':'<button class="danger" id="m_del">刪除</button>'}
+    <div class="actions">${it&&it.pmMonthly?'<button id="m_pmrec">記錄月保養</button>':''}${it?'<button id="m_todo">＋ 待辦</button><button id="m_part">記錄換 parts</button><button id="m_issue">對這台開 ISSUE</button>':''}<button id="m_cancel">取消</button><button class="primary" id="m_save" data-save>儲存</button></div></div>`);
+  fillNames($('#modalRoot'));
+  $('#m_cancel').onclick=closeModal;
+  $('#m_save').onclick=async()=>{const o={...m0};['customer','model','serial','siteEng','backupEng','owner','status','svc','remark','site'].forEach(k=>o[k]=$('#m_'+k).value.trim());o.line=$('#m_line').value;o.pmMonthly=$('#m_pm').checked;o.ord=+$('#m_ord').value||999;
+    if(!o.customer){toast('請填客戶名稱');return}const id=o.id||('m'+Date.now().toString(36));delete o.id;o.updatedAt=new Date().toISOString();
+    if(await guardedWrite('machines/'+id,o,it,$('#m_save'))){closeModal();toast('已儲存')}};
+  if($('#m_issue'))$('#m_issue').onclick=()=>issueModal(null,{machineId:it.id,customer:it.customer,model:it.model,serial:it.serial,owner:it.owner,status:it.status});
+  if($('#m_del'))armDelete($('#m_del'),async()=>{if(await remove('machines/'+it.id)){closeModal();toast('已刪除')}});
+  if($('#m_todo'))$('#m_todo').onclick=()=>todoModal(null,{machineId:it.id,customer:it.customer,owner:it.owner});
+  if($('#m_pmrec'))$('#m_pmrec').onclick=()=>pmModal(null,{machineId:it.id});
+  if($('#m_part'))$('#m_part').onclick=()=>partModal(null,{machineId:it.id,customer:it.customer,model:it.model,serial:it.serial,owner:it.owner});
+  if(!canWrite)m.querySelectorAll('#m_save,#m_del').forEach(b=>b.disabled=true);
+}
+const machineOpts=sel=>[...machines].sort((a,b)=>(a.ord??999)-(b.ord??999)).map(m=>`<option value="${esc(m.id)}"${m.id===sel?' selected':''}>${esc(mLabel(m))}</option>`).join('');
+const issueOpts=sel=>[...issues].sort((a,b)=>(+b.no||0)-(+a.no||0)).map(i=>`<option value="${esc(i.id)}"${i.id===sel?' selected':''}>#${esc(i.no)} ${esc(i.customer)}｜${esc(i.symptom)}${isDone(i)?'（已結案）':''}</option>`).join('');
+function todoModal(it,prefill){
+  const isNew=!it;const t=it?{...it}:{priority:'中',done:false,createdAt:todayStr(),line:curLine||'SMT',owner:me||'',...(prefill||{})};
+  const m=modal(`<h2>${isNew?'新增待辦':'待辦事項'}</h2>
+  <div class="grid">
+    <label class="full">待辦事項<textarea id="t_title" rows="2">${esc(t.title)}</textarea></label>
+    <label>到期日<input type="date" id="t_due" value="${esc(t.due)}"></label>
+    <label>優先<select id="t_priority">${opts(PRI,t.priority||'中')}</select></label>
+    <label>負責人<input id="t_owner" list="dlOwners" value="${esc(t.owner)}"></label>
+    <label>完成日<input type="date" id="t_doneDate" value="${esc(t.doneDate)}"></label>
+    <label class="full">機台<select id="t_m"><option value="">（不連結機台）</option>${machineOpts(t.machineId)}</select></label>
+    ${lineSel('t_line',lineOf(t))}
+    <label class="full">相關 ISSUE<select id="t_i"><option value="">（無）</option>${issueOpts(t.issueId)}</select></label>
+    <label class="full">備註<textarea id="t_note" rows="2">${esc(t.note)}</textarea></label>
+  </div>
+  ${metaHtml(it)}
+  <div class="row">${isNew?'':'<button class="danger" id="t_del">刪除</button>'}
+    <div class="actions">${!isNew&&!t.done?'<button id="t_finish" data-save>完成</button>':''}<button id="t_cancel">取消</button><button class="primary" id="t_save" data-save>儲存</button></div></div>`);
+  fillNames($('#modalRoot'));bindLine('#t_m','#t_line');
+  $('#t_cancel').onclick=closeModal;
+  const save=async(finish,btn)=>{const o={...t};['title','due','priority','owner','doneDate','note'].forEach(k=>o[k]=$('#t_'+k).value.trim());
+    o.machineId=$('#t_m').value||null;o.issueId=$('#t_i').value||null;o.line=$('#t_line').value;const mm=machines.find(x=>x.id===o.machineId);if(mm){o.customer=mm.customer;o.line=lineOf(mm)}
+    if(finish){o.done=true;o.doneDate=o.doneDate||todayStr()}else o.done=!!o.doneDate;
+    if(!o.title){toast('請填待辦事項');return}const id=o.id||('t'+Date.now().toString(36));delete o.id;o.updatedAt=new Date().toISOString();
+    if(await guardedWrite('todos/'+id,o,it,btn)){closeModal();toast(o.done?'已完成':'已儲存')}};
+  $('#t_save').onclick=()=>save(false,$('#t_save'));if($('#t_finish'))$('#t_finish').onclick=()=>save(true,$('#t_finish'));
+  if($('#t_del'))armDelete($('#t_del'),async()=>{if(await remove('todos/'+t.id)){closeModal();toast('已刪除')}});
+  if(!canWrite)m.querySelectorAll('#t_save,#t_finish,#t_del').forEach(b=>b.disabled=true);
+}
+function partModal(it,prefill){
+  const isNew=!it;const p=it?{...it}:{date:todayStr(),qty:1,line:curLine||'SMT',owner:me||'',...(prefill||{})};
+  const m=modal(`<h2>${isNew?'新增換 parts 紀錄':'換 parts 紀錄'}</h2>
+  <div class="grid">
+    <label class="full">機台<select id="p_m"><option value="">（不連結機台 / 手動填寫）</option>${machineOpts(p.machineId)}</select></label>
+    ${lineSel('p_line',lineOf(p))}
+    <label>客戶名稱<input id="p_customer" list="dlCust" value="${esc(p.customer)}"></label>
+    <label>設備型號<input id="p_model" value="${esc(p.model)}"></label>
+    <label>設備序號<input id="p_serial" value="${esc(p.serial)}"></label>
+    <label>更換日期<input type="date" id="p_date" value="${esc(p.date)}"></label>
+    <label>料號<input id="p_partNo" value="${esc(p.partNo)}"></label>
+    <label>品名<input id="p_partName" value="${esc(p.partName)}" placeholder="例如 CB 板、AR 噴頭"></label>
+    <label>數量<input type="number" min="0" id="p_qty" value="${esc(p.qty)}"></label>
+    <label>工程師<input id="p_owner" list="dlOwners" value="${esc(p.owner)}"></label>
+    <label class="full">相關 ISSUE<select id="p_i"><option value="">（無）</option>${issueOpts(p.issueId)}</select></label>
+    <label class="full">更換原因<input id="p_reason" value="${esc(p.reason)}"></label>
+    <label class="full">備註<input id="p_note" value="${esc(p.note)}" placeholder="例如 保固內 / 收費、舊品寄回原廠"></label>
+  </div>
+  ${metaHtml(it)}
+  <div class="row">${isNew?'':'<button class="danger" id="p_del">刪除</button>'}
+    <div class="actions"><button id="p_cancel">取消</button><button class="primary" id="p_save" data-save>儲存</button></div></div>`);
+  fillNames($('#modalRoot'));bindLine('#p_m','#p_line');
+  $('#p_m').onchange=()=>{const mm=machines.find(x=>x.id===$('#p_m').value);if(!mm)return;$('#p_customer').value=mm.customer||'';$('#p_model').value=mm.model||'';$('#p_serial').value=mm.serial||''};
+  $('#p_cancel').onclick=closeModal;
+  $('#p_save').onclick=async()=>{const o={...p};['customer','model','serial','date','partNo','partName','owner','reason','note'].forEach(k=>o[k]=$('#p_'+k).value.trim());o.qty=+$('#p_qty').value||0;
+    o.machineId=$('#p_m').value||null;o.issueId=$('#p_i').value||null;o.line=$('#p_line').value;{const mm=machines.find(x=>x.id===o.machineId);if(mm)o.line=lineOf(mm)}
+    if(!o.partName&&!o.partNo){toast('請填料號或品名');return}const id=o.id||('p'+Date.now().toString(36));delete o.id;o.updatedAt=new Date().toISOString();
+    if(await guardedWrite('parts/'+id,o,it,$('#p_save'))){closeModal();toast('已儲存')}};
+  if($('#p_del'))armDelete($('#p_del'),async()=>{if(await remove('parts/'+p.id)){closeModal();toast('已刪除')}});
+  if(!canWrite)m.querySelectorAll('#p_save,#p_del').forEach(b=>b.disabled=true);
+}
+
+/* ---------- Demo 範例資料（全部為虛構） ---------- */
+/*DEMO-START*/
+function demoData(base){
+  const D=n=>{const x=new Date(base);x.setHours(0,0,0,0);x.setDate(x.getDate()+n);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
+  const M=(id,ord,customer,model,serial,siteEng,owner,svc,status,remark)=>({id,ord,customer,model,serial,siteEng,backupEng:'',owner,svc,status:status||'正常運作中',remark:remark||'',demo:true});
+  const machines=[
+    M('m01',1,'客戶A','AOI','AOI-#1','工程師F','工程師B','有效'),
+    M('m02',2,'客戶A','AOI','AOI-#2','工程師F','工程師B','有效'),
+    M('m03',3,'客戶A(1廠)','MY700','MY700-#1','工程師F','工程師A','有效'),
+    M('m04',4,'客戶A(2廠)','MY700','MY700-#2','工程師D','工程師A','即將到期','','合約 12 月到期，需提醒業務'),
+    M('m05',5,'客戶A(2廠)','MY700','MY700-#3','工程師D','工程師A','即將到期'),
+    M('m06',6,'客戶B','MY700','MY700-#4','','工程師A','N/A'),
+    M('m07',7,'客戶C','MY700','MY700-#5','工程師E','工程師C','有效'),
+    M('m08',8,'客戶C','MY300','MY300-#1','工程師E','工程師C','有效'),
+    M('m09',9,'客戶D','MY700','MY700-#6','工程師G','工程師C','洽談中'),
+    M('m10',10,'客戶D','MY700','MY700-#7','工程師G','工程師C','洽談中','部分功能異常'),
+    M('m11',11,'客戶E','Tower','Tower-#1','','工程師B','有效'),
+    M('m12',12,'客戶E','Tower','Tower-#2','','工程師B','有效','停機，待料中'),
+    M('m13',13,'客戶E','Tower','Tower-#3','','工程師B','有效'),
+    M('m14',14,'客戶E','Tower','Tower-#4','','工程師B','有效'),
+    M('m15',15,'客戶E','Tower','Tower-#5','','工程師B','有效'),
+    M('m16',16,'客戶E','Tower','Tower-#6','','工程師B','有效')];
+  const mm=id=>machines.find(m=>m.id===id);
+  const I=(id,no,mid,open,due,state,close,priority,status,symptom,cause,action,log)=>{const m=mm(mid);return{id,no,machineId:mid,customer:m.customer,model:m.model,serial:m.serial,owner:m.owner,openDate:D(open),due:D(due),state,closeDate:close===null?'':D(close),priority,status,symptom,cause,action,remark:'',log:log.map(([d,t])=>({d:D(d),t})),demo:true}};
+  const issues=[
+    I('i01',1,'m07',-75,-59,'Closed',-20,'高','正常運作中','控制板故障','CB 板異常','向原廠申請 CB 板，到貨後更換並測試',[[-74,'確認 CB 板故障，向原廠下單'],[-21,'CB 板到貨'],[-20,'更換完成，連續生產測試正常']]),
+    I('i02',2,'m03',-70,-55,'Closed',-50,'中','正常運作中','AR 噴頭故障','受力不均導致錫膏溢出','更換 AR 噴頭並調整壓力參數',[[-69,'拆檢噴頭，確認需更換'],[-50,'更換完成']]),
+    I('i03',3,'m08',-13,-8,'Closed',-8,'中','正常運作中','異常定位','定位板受潮','燈光調亮至 60%；再發生則更換定位板',[[-12,'到場確認定位板受潮'],[-8,'調整後觀察 3 天正常，結案']]),
+    I('i04',4,'m04',-32,12,'處理中',null,'中','正常運作中','資料庫異常','資料庫空間已滿','已清理暫存並備份；待原廠來台升級軟體',[[-31,'清理暫存資料，恢復運作'],[-6,'原廠回覆可安排到場升級']]),
+    I('i05',5,'m08',-6,3,'待料',null,'高','正常運作中','左側打件異常','pin 針歪斜','pin 針已下單，待原廠工程師到場更換',[[-6,'確認左側 pin 針歪斜'],[-2,'pin 針已出貨']]),
+    I('i06',6,'m10',-16,-4,'待客戶確認',null,'高','部分功能異常','噴射量不穩','錫膏批次黏度偏高（待確認）','已請客戶更換錫膏批次，待客戶回報結果',[[-15,'現場量測噴射量偏差'],[-9,'建議客戶更換錫膏批次'],[-3,'追蹤客戶，尚未回覆']]),
+    I('i07',7,'m12',-10,-2,'待料',null,'高','停機，待料中','料架感測器誤報','感測器老化','更換料架感測器，備品待料中',[[-10,'到場確認感測器老化'],[-7,'向原廠詢價下單']]),
+    I('i08',8,'m06',0,20,'Open',null,'低','正常運作中','相機校正偏移','調查中','預約下週到場重新校正',[[0,'客戶來電反映，已預約時段']]),
+    I('i09',9,'m01',-1,6,'處理中',null,'中','正常運作中','誤判率升高','光源亮度衰減','已調整判定參數，觀察一週；必要時更換燈管',[[-1,'調整參數後誤判率下降，持續觀察']])];
+  const T=(id,title,mid,iid,due,priority,owner,note,done)=>({id,title,machineId:mid,customer:mid?mm(mid).customer:'',issueId:iid,due:D(due),priority,owner,note,done:!!done,doneDate:done?D(done):'',createdAt:D(Math.min(due,0)-3),demo:true});
+  const todos=[
+    T('t01','向原廠追 Tower 感測器交期','m12','i07',-1,'高','工程師A','客戶要求本週給到貨日'),
+    T('t02','確認原廠工程師到場日期','m08','i05',1,'高','工程師C',''),
+    T('t03','寄 MY700 保養報告給客戶D','m09',null,2,'中','工程師C','附上噴頭磨耗照片'),
+    T('t04','整理客戶A(2廠) 軟體升級計畫','m04','i04',10,'低','工程師A','需先跟客戶確認停機時段'),
+    T('t05','回覆客戶B 校正時段','m06','i08',0,'中','工程師A','',-0.0001)];
+  todos[4].done=true;todos[4].doneDate=D(0);
+  const P=(id,date,mid,iid,partNo,partName,qty,reason,note)=>{const m=mm(mid);return{id,date:D(date),machineId:mid,customer:m.customer,model:m.model,serial:m.serial,issueId:iid,partNo,partName,qty,reason,owner:m.owner,note,demo:true}};
+  const parts=[
+    P('p01',-5,'m02',null,'SP-LT-031','光源燈管',1,'亮度衰減','保固內'),
+    P('p02',-14,'m10',null,'SP-FL-005','濾網',4,'定期保養更換','收費'),
+    P('p03',-20,'m07','i01','SP-CB-001','CB 控制板',1,'控制板故障','舊品寄回原廠'),
+    P('p04',-35,'m14',null,'SP-BT-020','傳動皮帶',2,'定期保養更換','收費'),
+    P('p05',-50,'m03','i02','SP-AR-002','AR 噴頭',1,'受力不均導致錫膏溢出','保固內')];
+  return {machines,issues,todos,parts};
+}
+/*DEMO-END*/
+const COLS=['machines','issues','todos','parts'];
+const listOf=c=>({machines,issues,todos,parts,pms})[c];
+$('#btnDemo').onclick=()=>{const m=modal(`<h2>Demo 模式</h2>
+  <p>一鍵把看板換成範例資料：16 台機台、9 筆 ISSUE（3 筆已結案、2 筆逾期、其餘處理中）、5 筆待辦、5 筆換 parts 紀錄。日期以今天為準，所以任何一天 Demo 畫面都一樣完整。</p>
+  <p class="note">範例資料全部為虛構，客戶、機台、人名都是代號。目前線上的 ${machines.length} 台機台、${issues.length} 筆 ISSUE、${todos.length} 筆待辦、${parts.length} 筆換 parts 會被清空；需要的話先按「匯出 Excel」備份。</p>
+  <div class="row"><span class="note" id="d_st"></span><div class="actions"><button id="d_cancel">取消</button><button class="primary" id="d_go">清空並載入範例資料</button></div></div>`);
+  $('#d_cancel').onclick=closeModal;if(!canWrite)$('#d_go').disabled=true;
+  $('#d_go').onclick=async()=>{const b=$('#d_go');b.disabled=true;
+    const data=demoData(new Date());let n=0;const total=COLS.reduce((a,c)=>a+listOf(c).length+data[c].length,0);
+    const tick=()=>{n++;$('#d_st').textContent=`處理中… ${Math.round(n/total*100)}%`};
+    for(const c of COLS){for(const x of [...listOf(c)]){if(!(await remove(c+'/'+x.id)))return;tick()}}
+    const now=new Date().toISOString();
+    for(const c of COLS){for(const x of data[c]){const id=x.id;if(!(await write(c+'/'+id,{...strip(x),updatedAt:now})))return;tick()}}
+    closeModal();showTab('issues');$('#fState').value='todo';renderIssues();toast('已載入 Demo 範例資料')}};
+$('#btnNewIssue').onclick=()=>issueModal(null);
+$('#btnNewMachine').onclick=()=>machineModal(null);
+
+/* ---------- db ---------- */
+const strip=o=>{const c={...o};delete c.id;return c};
+async function write(path,data,opt){if(!db){toast('線上資料庫無法連線，這次修改沒有存到');return false}
+  const now=new Date().toISOString();data={...data,updatedAt:now,updatedBy:myId||null};
+  if(opt&&opt.isNew){data.createdBy=myId||null;if(!data.createdAt)data.createdAt=now}
+  try{await db.doc(path).set(JSON.parse(JSON.stringify(data)));return true}catch(e){
+    if(e&&e.code==='invalid_argument'){canWrite=false;toast('你目前只有檢視權限，無法修改')}else toast('儲存失敗：'+(e&&e.message||e));return false}}
+async function remove(path){if(!db)return false;try{await db.doc(path).delete();return true}catch(e){toast('刪除失敗：'+(e&&e.message||e));return false}}
+function setStatus(t){$('#status').textContent=t}
+/* ---------- Supabase 雲端資料庫（GitHub 網站版用；SUPA_CFG 有網址才啟用） ---------- */
+function loadSupaLib(){if(window.supabase)return Promise.resolve();
+  const u=['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'];
+  return new Promise((ok,bad)=>{let i=0;const next=()=>{if(i>=u.length)return bad(new Error('資料庫元件載入失敗'));const s=document.createElement('script');s.src=u[i++];s.onload=()=>window.supabase?ok():next();s.onerror=next;document.head.appendChild(s)};next()})}
+const SUPA_COLS=['machines','issues','todos','parts','pms'];
+function supaDb(sb){const data={},subs={};SUPA_COLS.forEach(c=>data[c]={});
+  const snap=c=>({metadata:{fromCache:false},docs:Object.entries(data[c]).map(([id,v])=>({id,data:()=>JSON.parse(JSON.stringify(v))}))});
+  const emit=c=>(subs[c]||[]).forEach(fn=>fn(snap(c)));
+  sb.channel('board-docs').on('postgres_changes',{event:'*',schema:'public',table:'board_docs'},p=>{
+    if(p.eventType==='DELETE'){const o=p.old||{};if(o.col&&data[o.col]&&o.id in data[o.col]){delete data[o.col][o.id];emit(o.col)}return}
+    const n=p.new||{};if(!data[n.col])return;data[n.col][n.id]=n.data;emit(n.col)}).subscribe();
+  const load=async(c,err)=>{const{data:rows,error}=await sb.from('board_docs').select('id,data').eq('col',c).limit(10000);
+    if(error){err&&err(error);return}data[c]={};for(const r of rows)data[c][r.id]=r.data;emit(c)};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')SUPA_COLS.forEach(c=>load(c))});
+  return{doc(path){const[c,id]=path.split('/');return{
+      get:async()=>{const{data:row,error}=await sb.from('board_docs').select('data').eq('col',c).eq('id',id).maybeSingle();if(error)throw error;return{data:()=>row?row.data:undefined}},
+      set:async v=>{const d=JSON.parse(JSON.stringify(v));const{error}=await sb.from('board_docs').upsert({col:c,id,data:d,updated_at:new Date().toISOString()});if(error)throw error;data[c]=data[c]||{};data[c][id]=d;emit(c)},
+      delete:async()=>{const{error}=await sb.from('board_docs').delete().eq('col',c).eq('id',id);if(error)throw error;if(data[c])delete data[c][id];emit(c)}}},
+    collection(c){return{onSnapshot(fn,err){(subs[c]=subs[c]||[]).push(fn);load(c,err);return()=>{subs[c]=subs[c].filter(x=>x!==fn)}}}}}}
+function supaLogin(sb){return new Promise(done=>{
+  modal(`<h2>登入客服工作看板</h2><p class="note">請用公司 Email 登入。第一次用請按「建立帳號」，再請管理者把你的 Email 加進成員名單。</p>
+  <label style="display:grid;gap:4px">Email<input id="sp_mail" type="email" autocomplete="username"></label>
+  <label style="display:grid;gap:4px">密碼（至少 6 碼）<input id="sp_pw" type="password" autocomplete="current-password"></label>
+  <p class="note" id="sp_msg" style="color:var(--over-chip);min-height:1.5em"></p>
+  <div class="row"><button id="sp_new">建立帳號</button><div class="actions"><button class="primary" id="sp_go">登入</button></div></div>`);
+  $('#modalRoot .modal').onmousedown=null;
+  const msg=t=>{$('#sp_msg').textContent=t};const val=()=>[$('#sp_mail').value.trim(),$('#sp_pw').value];
+  $('#sp_go').onclick=async()=>{const[e,p]=val();if(!e||!p)return msg('請輸入 Email 和密碼');msg('登入中…');
+    const{data,error}=await sb.auth.signInWithPassword({email:e,password:p});if(error)return msg(/confirm/i.test(error.message)?'請先到信箱按確認連結，再回來登入':'登入失敗：'+error.message);closeModal();done(data.user)};
+  $('#sp_new').onclick=async()=>{const[e,p]=val();if(!e||p.length<6)return msg('請輸入 Email 和至少 6 碼密碼');msg('建立中…');
+    const{data,error}=await sb.auth.signUp({email:e,password:p,options:{emailRedirectTo:location.origin+location.pathname}});if(error)return msg('建立失敗：'+error.message);
+    if(data.session){closeModal();done(data.user)}else msg('已寄確認信到 '+e+'，按信裡的連結後回到這頁登入')};
+  $('#sp_pw').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.isComposing)$('#sp_go').click()})})}
+let supaMembers=[];
+async function supaLoadMembers(sb){const{data,error}=await sb.from('members').select('email,name,role').order('email');if(!error)supaMembers=data||[];return!error}
+function membersModal(sb){
+  const draw=()=>{$('#mb_list').innerHTML=supaMembers.map(m=>`<tr><td>${esc(m.email)}</td><td>${esc(m.name)}</td><td>${m.role==='admin'?'管理者':'成員'}</td><td>${m.email===myId?'<span class="note">（我）</span>':`<button data-del="${esc(m.email)}">移除</button>`}</td></tr>`).join('')};
+  modal(`<h2>成員名單</h2><p class="note">只有名單裡的 Email 登入後看得到、改得到資料。新同事先在登入畫面「建立帳號」，再由你加進來。</p>
+  <div class="tablebox"><table style="min-width:0"><thead><tr><th>Email</th><th>名字</th><th>權限</th><th></th></tr></thead><tbody id="mb_list"></tbody></table></div>
+  <div class="grid"><label>Email<input id="mb_mail" type="email"></label><label>名字<input id="mb_name" placeholder="看板上顯示的名字"></label><label>權限<select id="mb_role"><option value="member">成員</option><option value="admin">管理者</option></select></label></div>
+  <div class="row"><span class="note" id="mb_msg"></span><div class="actions"><button id="mb_close">關閉</button><button class="primary" id="mb_add">加入</button></div></div>`);
+  draw();$('#mb_close').onclick=closeModal;
+  $('#mb_add').onclick=async()=>{const email=$('#mb_mail').value.trim().toLowerCase(),name=$('#mb_name').value.trim(),role=$('#mb_role').value;if(!email.includes('@')){$('#mb_msg').textContent='請填 Email';return}
+    const{error}=await sb.from('members').upsert({email,name,role});if(error){$('#mb_msg').textContent='加入失敗：'+error.message;return}
+    await supaLoadMembers(sb);draw();$('#mb_mail').value='';$('#mb_name').value='';toast('已加入 '+email);render()};
+  $('#mb_list').onclick=async e=>{const b=e.target.closest('button[data-del]');if(!b)return;if(!b.dataset.armed){b.dataset.armed=1;b.textContent='再按一次';return}
+    const{error}=await sb.from('members').delete().eq('email',b.dataset.del);if(error){toast('移除失敗：'+error.message);return}await supaLoadMembers(sb);draw()}}
+async function useSupa(){setStatus('連線雲端資料庫中…');
+  try{await loadSupaLib()}catch(e){setStatus('雲端資料庫元件載入失敗，請檢查網路後重新整理。');return}
+  const sb=supabase.createClient(SUPA_CFG.url,SUPA_CFG.key);
+  let{data:{session}}=await sb.auth.getSession();let user=session&&session.user;
+  if(!user){setStatus('請先登入');user=await supaLogin(sb)}
+  myId=String(user.email||'').toLowerCase();
+  await supaLoadMembers(sb);const meRow=supaMembers.find(m=>m.email===myId);
+  const out=document.createElement('button');out.textContent='登出';out.title=myId;out.onclick=async()=>{await sb.auth.signOut();location.reload()};$('header .actions').appendChild(out);
+  if(!meRow){setStatus(`你的帳號 ${myId} 還不在成員名單裡，請管理者把這個 Email 加進來後再重新整理。`);gotM=gotI=gotT=gotP=gotPm=true;render();return}
+  isAdmin=meRow.role==='admin';$('#btnImport').hidden=!isAdmin;
+  if(isAdmin){const b=document.createElement('button');b.textContent='成員名單';b.onclick=()=>membersModal(sb);$('header .actions').insertBefore(b,out)}
+  if(!me&&meRow.name){me=meRow.name;lsSet('smt-me',me)}
+  userApi={profiles:async ids=>{await 0;return Object.fromEntries([].concat(ids).map(id=>{const m=supaMembers.find(x=>x.email===id);return[id,{id,name:m?(m.name||id.split('@')[0]):'',isMe:id===myId}]}))}};
+  canWrite=true;db=supaDb(sb);listen()}
+function listen(){const timer=setTimeout(()=>setStatus('資料庫暫時連不上，畫面上的資料可能不是最新。'),10000);
+  const onErr=e=>{clearTimeout(timer);setStatus('資料庫連線中斷：'+(e&&e.message||e.code))};
+  const stamp=snap=>{if(!snap.metadata.fromCache){clearTimeout(timer);if(canWrite)setStatus('已連線 · 修改會即時同步給所有開啟這頁的人 · 最後同步 '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}))}};
+  db.collection('machines').onSnapshot(s=>{machines=s.docs.map(d=>({id:d.id,...d.data()}));gotM=true;stamp(s);render()},onErr);
+  db.collection('issues').onSnapshot(s=>{issues=s.docs.map(d=>({id:d.id,...d.data()}));gotI=true;stamp(s);render()},onErr);
+  db.collection('todos').onSnapshot(s=>{todos=s.docs.map(d=>({id:d.id,...d.data()}));gotT=true;stamp(s);render()},onErr);
+  db.collection('parts').onSnapshot(s=>{parts=s.docs.map(d=>({id:d.id,...d.data()}));gotP=true;stamp(s);render()},onErr);
+  db.collection('pms').onSnapshot(s=>{pms=s.docs.map(d=>({id:d.id,...d.data()}));gotPm=true;stamp(s);render()},onErr)}
+(async()=>{
+  if(window.SUPA_CFG&&SUPA_CFG.url){await useSupa();return}
+  if(window.SUPA_CFG){setStatus('雲端資料庫還沒設定好（等管理者填入 Supabase 網址）。');gotM=gotI=gotT=gotP=gotPm=true;render();return}
+  if(!window.claude||!claude.use){setStatus('離線預覽：這個頁面要在 claude.ai 開啟才會連到線上資料庫。');gotM=gotI=gotT=gotP=gotPm=true;render();return}
+  claude.use('user').then(async u=>{if(!u)return;userApi=u;
+    try{myId=await u.id()}catch(e){}
+    try{isAdmin=(await u.isOwner())||(await u.canEdit())}catch(e){}
+    $('#btnImport').hidden=!isAdmin;render();
+    const w=await u.can('data.write');if(w===false){canWrite=false;setStatus('檢視模式：你可以查看，但沒有修改權限。')}});
+  claude.use('sample').then(s=>{sample=s});
+  claude.use('downloads').then(d=>downloads=d);
+  db=await claude.use('db');
+  if(!db){setStatus('線上資料庫無法使用（請登入 claude.ai 後開啟）。');gotM=gotI=gotT=gotP=gotPm=true;render();return}
+  listen();
+})();
+render();
+
+/* ---------- Excel import / export ---------- */
+const norm=s=>String(s??'').replace(/\s+/g,'');
+function cellDate(v){if(v instanceof Date)return fmt(v);if(typeof v==='number'&&window.XLSX){const d=XLSX.SSF.parse_date_code(v);return d?`${d.y}-${pad(d.m)}-${pad(d.d)}`:''}const s=String(v??'').trim().replace(/\//g,'-');return pd(s)?fmt(pd(s)):''}
+const str=v=>v==null?'':String(v).trim();
+function readSheet(ws,keys,need){const a=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
+  need=need||['客戶名稱'];const hi=a.findIndex(r=>r&&need.every(n=>r.some(c=>norm(c)===n)));if(hi<0)return[];
+  const h=a[hi].map(norm);const col={};for(const[k,names]of Object.entries(keys)){col[k]=h.findIndex(x=>names.some(n=>x.startsWith(n)))}
+  return a.slice(hi+1).map(r=>{const o={};for(const k in col)o[k]=col[k]>=0?r[col[k]]:null;return o})}
+$('#btnImport').onclick=()=>{if(!isAdmin){toast('只有管理者可以匯入');return}if(!window.XLSX){toast('Excel 元件載入失敗，請重新整理');return}$('#fileIn').value='';$('#fileIn').click()};
+$('#fileIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!isAdmin){toast('只有管理者可以匯入');return}
+  try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});
+    const sh=f=>{const n=wb.SheetNames.find(f);return n?wb.Sheets[n]:null};
+    const wsM=sh(n=>n.includes('客戶')),wsI=sh(n=>n.toUpperCase().includes('ISSUE')),wsT=sh(n=>n.includes('待辦')),wsP=sh(n=>n.toUpperCase().includes('PARTS')||n.includes('換件'));
+    const ms=wsM?readSheet(wsM,{line:['產品線'],site:['Site'],pm:['固定月保養'],customer:['客戶名稱'],model:['設備型號'],serial:['設備序號'],siteEng:['現地工程師'],backupEng:['Backup'],status:['設備狀態'],svc:['SVC'],issue:['待處理issue'],due:['DueDay'],owner:['負責工程師'],remark:['Remark']}).filter(r=>str(r.customer)):[];
+    const is=wsI?readSheet(wsI,{line:['產品線'],no:['No.'],openDate:['開立日期'],customer:['客戶名稱'],model:['設備型號'],serial:['設備序號'],status:['設備狀態'],symptom:['待處理issue'],cause:['ISSUE說明'],action:['處理對策'],due:['DueDay'],owner:['負責工程師'],state:['處理狀態'],closeDate:['結案日期'],remark:['Remark'],priority:['優先'],log:['進度紀錄']}).filter(r=>str(r.customer)||str(r.symptom)):[];
+    const ts=wsT?readSheet(wsT,{line:['產品線'],done:['完成'],title:['待辦事項'],priority:['優先'],mtext:['客戶/機台'],itext:['相關ISSUE'],due:['到期日'],owner:['負責'],note:['備註'],doneDate:['完成日']},['待辦事項','到期日']).filter(r=>str(r.title)):null;
+    const ps=wsP?readSheet(wsP,{line:['產品線'],date:['更換日期'],customer:['客戶名稱'],model:['設備型號'],serial:['設備序號'],partNo:['料號'],partName:['品名'],qty:['數量'],reason:['更換原因'],itext:['相關ISSUE'],owner:['工程師'],note:['備註']},['料號','品名']).filter(r=>str(r.partNo)||str(r.partName)):null;
+    if(!ms.length&&!is.length&&!(ts&&ts.length)&&!(ps&&ps.length)){toast('找不到可匯入的分頁，請用「如何 30 分鐘複製」裡的空白範本');return}
+    importConfirm(f.name,{ms:wsM?ms:null,is:wsI?is:null,ts,ps})}catch(err){toast('讀不到這個檔案：'+(err.message||err)+'（若檔案有加密/敏感度標籤，請另存無標籤版本）')}};
+function importConfirm(name,{ms,is,ts,ps}){
+  const L=[ms&&`${ms.length} 台機台`,is&&`${is.length} 筆 ISSUE`,ts&&`${ts.length} 筆待辦`,ps&&`${ps.length} 筆換 parts`].filter(Boolean).join('、');
+  const C=[ms&&`${machines.length} 台機台`,is&&`${issues.length} 筆 ISSUE`,ts&&`${todos.length} 筆待辦`,ps&&`${parts.length} 筆換 parts`].filter(Boolean).join('、');
+  const m=modal(`<h2>匯入 ${esc(name)}</h2><p>找到 <b>${esc(L)}</b>。</p>
+  <p class="note">「取代全部」會先清空線上現有的 ${esc(C)}，再寫入檔案內容；檔案裡沒有的分頁保持不變。ISSUE、待辦、換 parts 會依客戶 + 型號 + 序號自動連到對應機台。</p>
+  <div class="row"><span></span><div class="actions"><button id="x_cancel">取消</button><button class="primary" id="x_go">取代全部並匯入</button></div></div>`);
+  $('#x_cancel').onclick=closeModal;
+  $('#x_go').onclick=async()=>{const b=$('#x_go');b.disabled=true;b.textContent='匯入中…';
+    if(is)for(const x of [...issues])await remove('issues/'+x.id);if(ms)for(const x of [...machines])await remove('machines/'+x.id);
+    if(ts)for(const x of [...todos])await remove('todos/'+x.id);if(ps)for(const x of [...parts])await remove('parts/'+x.id);
+    const now=new Date().toISOString(),base=Date.now().toString(36);const lnv=v=>LINES.includes(str(v))?str(v):'SMT';
+    const newM=ms?ms.map((r,k)=>({id:`m${base}${pad(k)}`,ord:k+1,line:lnv(r.line),site:str(r.site),pmMonthly:/✓|v|y|是|true|1/i.test(str(r.pm)),customer:str(r.customer),model:str(r.model),serial:str(r.serial),siteEng:str(r.siteEng),backupEng:str(r.backupEng),status:str(r.status)||'正常運作中',svc:str(r.svc),owner:str(r.owner),remark:str(r.remark),updatedAt:now})):machines;
+    if(ms)for(const x of newM)await write('machines/'+x.id,strip(x),{isNew:true});
+    const lnOfM=(mid,v)=>{const h=newM.find(m=>m.id===mid);return h?lnv(h.line):lnv(v)};
+    const match=r=>{const c=str(r.customer),mo=str(r.model).toUpperCase(),s=str(r.serial);
+      let c1=newM.filter(m=>m.customer===c);if(s){const h=c1.find(m=>m.serial===s);if(h)return h.id}if(!mo)return c1.length===1?c1[0].id:null;
+      c1=c1.filter(m=>m.model.toUpperCase().startsWith(mo)||mo.startsWith(m.model.toUpperCase()));
+      if(c1.length===1)return c1[0].id;const w=c1.filter(m=>!m.serial||!s);return w.length===1?w[0].id:(c1[0]?.id||null)};
+    const parseLog=v=>str(v).split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=/^(\d{4}[\/-]\d{1,2}[\/-]\d{1,2})\s*(.*)$/.exec(l);return m?{d:cellDate(m[1]),t:m[2]}:{d:'',t:l}});
+    let newI=issues;
+    if(is){newI=[];let k=0;for(const r of is){k++;const o={no:+r.no||k,openDate:cellDate(r.openDate),customer:str(r.customer),model:str(r.model),serial:str(r.serial),status:str(r.status),symptom:str(r.symptom),cause:str(r.cause),action:str(r.action),due:cellDate(r.due),owner:str(r.owner),state:str(r.state)||'Open',priority:PRI.includes(str(r.priority))?str(r.priority):'中',closeDate:cellDate(r.closeDate),remark:str(r.remark),log:parseLog(r.log),updatedAt:now};o.machineId=match(o);o.line=lnOfM(o.machineId,r.line);const id=`i${base}${pad(k)}`;newI.push({id,...o});await write('issues/'+id,o,{isNew:true})}}
+    const byIssue=v=>{const m=/#\s*(\d+)/.exec(str(v));if(!m)return null;const h=newI.find(i=>+i.no===+m[1]);return h?h.id:null};
+    const byMachineText=v=>{const t=str(v);if(!t)return null;const h=newM.find(m=>mLabel(m)===t)||newM.find(m=>m.serial&&t.includes(m.serial)&&t.includes(m.customer));return h?h.id:null};
+    if(ts){let k=0;for(const r of ts){k++;const mid=byMachineText(r.mtext),mm=newM.find(m=>m.id===mid);const done=/✓|v|y|是|完成|done|true|1/i.test(str(r.done))||!!cellDate(r.doneDate);
+      await write(`todos/t${base}${pad(k)}`,{line:lnOfM(mid,r.line),title:str(r.title),priority:PRI.includes(str(r.priority))?str(r.priority):'中',machineId:mid,customer:mm?mm.customer:str(r.mtext),issueId:byIssue(r.itext),due:cellDate(r.due),owner:str(r.owner),note:str(r.note),done,doneDate:done?(cellDate(r.doneDate)||todayStr()):'',createdAt:todayStr(),updatedAt:now},{isNew:true})}}
+    if(ps){let k=0;for(const r of ps){k++;const o={date:cellDate(r.date),customer:str(r.customer),model:str(r.model),serial:str(r.serial),partNo:str(r.partNo),partName:str(r.partName),qty:+r.qty||0,reason:str(r.reason),issueId:byIssue(r.itext),owner:str(r.owner),note:str(r.note),updatedAt:now};o.machineId=(o.customer||o.serial)?match(o):null;o.line=lnOfM(o.machineId,r.line);await write(`parts/p${base}${pad(k)}`,o,{isNew:true})}}
+    closeModal();toast(`已匯入 ${L}`)};
+}
+$('#btnExport').onclick=async()=>{if(!window.XLSX){toast('Excel 元件載入失敗');return}
+  const ms=[...machines].sort((a,b)=>(a.ord??999)-(b.ord??999));
+  const A=[['SMT 客戶服務狀況整理'],['匯出日期：'+slash(todayStr())],['No.','產品線','客戶名稱','設備型號','設備序號','現地工程師','Backup工程師','設備狀態','SVC合約狀態','待處理issue','Due Day','負責工程師','Remark','Site','固定月保養']];
+  ms.forEach((m,k)=>{const op=openIssuesOf(m.id).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));A.push([k+1,lineOf(m),m.customer,m.model,m.serial,m.siteEng,m.backupEng,m.status,m.svc,op.map(i=>i.symptom).join('\n'),op[0]?slash(op[0].due):'',m.owner,m.remark,m.site||'',m.pmMonthly?'✓':''])});
+  const B=[['ISSUE 處理狀況整理'],['匯出日期：'+slash(todayStr())],['No.','產品線','開立日期','客戶名稱','設備型號','設備序號','設備狀態','待處理issue(現象)','ISSUE說明(原因)','處理對策 / 進度','Due Day','負責工程師','處理狀態','結案日期','Remark','進度紀錄','優先']];
+  [...issues].sort((a,b)=>(+a.no||0)-(+b.no||0)).forEach(i=>B.push([i.no,lineOf(i),slash(i.openDate),i.customer,i.model,i.serial,i.status,i.symptom,i.cause,i.action,slash(i.due),i.owner,i.state,slash(i.closeDate),i.remark,(i.log||[]).map(l=>(l.d?slash(l.d)+' ':'')+l.t).join('\n'),i.priority||'']));
+  const wb=XLSX.utils.book_new();const s1=XLSX.utils.aoa_to_sheet(A),s2=XLSX.utils.aoa_to_sheet(B);
+  s1['!cols']=[6,8,16,12,10,12,12,14,12,24,12,12,20].map(w=>({wch:w}));s2['!cols']=[6,8,12,16,10,10,14,22,22,32,12,12,12,12,16,36,6].map(w=>({wch:w}));
+  const C=[['待辦事項'],['匯出日期：'+slash(todayStr())],['完成','產品線','待辦事項','優先','客戶 / 機台','相關 ISSUE','到期日','負責','備註','完成日']];
+  [...todos].sort((a,b)=>(!!a.done-!!b.done)||(a.due||'9999').localeCompare(b.due||'9999')).forEach(t=>C.push([t.done?'✓':'',lineOf(t),t.title,t.priority,machineText(t.machineId,t.customer),issueLabel(t.issueId),slash(t.due),t.owner,t.note,slash(t.doneDate)]));
+  const D=[['換parts'],['匯出日期：'+slash(todayStr())],['更換日期','產品線','客戶名稱','設備型號','設備序號','料號','品名','數量','更換原因','相關 ISSUE','工程師','備註']];
+  [...parts].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).forEach(p=>D.push([slash(p.date),lineOf(p),p.customer,p.model,p.serial,p.partNo,p.partName,p.qty,p.reason,issueLabel(p.issueId),p.owner,p.note]));
+  const s3=XLSX.utils.aoa_to_sheet(C),s4=XLSX.utils.aoa_to_sheet(D);s3['!cols']=[6,8,36,6,24,24,12,10,24,12].map(w=>({wch:w}));s4['!cols']=[12,8,16,12,10,14,18,6,24,24,10,20].map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(wb,s1,'SMT客戶');XLSX.utils.book_append_sheet(wb,s2,'ISSUE整理');XLSX.utils.book_append_sheet(wb,s3,'待辦事項');XLSX.utils.book_append_sheet(wb,s4,'換parts');
+  {const E=[['Site','Tool','PM日期',...PM_FIELDS.map(f=>f[1]),'備註','客戶','產品線','工程師']];
+   [...pms].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).forEach(r=>{const m=machines.find(x=>x.id===r.machineId)||{};E.push([m.site||'',m.serial||'',r.date||'',...PM_FIELDS.map(f=>r[f[0]]??''),r.note||'',m.customer||'',lineOf(r),r.owner||''])});
+   const s5=XLSX.utils.aoa_to_sheet(E);XLSX.utils.book_append_sheet(wb,s5,'月保養')}
+  await saveWb(wb,`SMT客戶服務狀況 ISSUE整理_${todayStr().replace(/-/g,'')}.xlsx`)};
+async function saveWb(wb,filename){const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+  if(window.__lastExport!==undefined)window.__lastExport=out;
+  if(!downloads){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}catch(e){toast('這個檢視不支援下載檔案')}return}
+  try{await downloads.save({filename,data:new Uint8Array(out)})}catch(e){if(e&&e.code!=='declined')toast('下載失敗：'+(e.message||e.code))}}
+function templateWb(){const wb=XLSX.utils.book_new();
+  const add=(name,title,head,cols,note)=>{const ws=XLSX.utils.aoa_to_sheet([[title],[note],head]);ws['!cols']=cols.map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws,name)};
+  add('SMT客戶','SMT 客戶服務狀況整理',['No.','產品線','客戶名稱','設備型號','設備序號','現地工程師','Backup工程師','設備狀態','SVC合約狀態','待處理issue','Due Day','負責工程師','Remark'],[6,8,16,12,12,12,12,14,12,24,12,12,20],'從第 4 列開始填，一台機台一列。產品線：SMT / 創控（空白當 SMT）。設備狀態：'+STATUS.join(' / ')+'；SVC：'+SVC.join(' / '));
+  add('ISSUE整理','ISSUE 處理狀況整理',['No.','產品線','開立日期','客戶名稱','設備型號','設備序號','設備狀態','待處理issue(現象)','ISSUE說明(原因)','處理對策 / 進度','Due Day','負責工程師','處理狀態','結案日期','Remark','進度紀錄','優先'],[6,8,12,16,10,12,14,22,22,32,12,12,12,12,16,36,6],'產品線：SMT / 創控（對到機台時跟著機台）。日期格式 2026/12/01。處理狀態：'+STATES.join(' / ')+'；優先：高 / 中 / 低');
+  add('待辦事項','待辦事項',['完成','產品線','待辦事項','優先','客戶 / 機台','相關 ISSUE','到期日','負責','備註','完成日'],[6,8,36,6,24,24,12,10,24,12],'產品線：SMT / 創控；完成欄填 ✓；相關 ISSUE 填 #編號');
+  add('換parts','換parts',['更換日期','產品線','客戶名稱','設備型號','設備序號','料號','品名','數量','更換原因','相關 ISSUE','工程師','備註'],[12,8,16,12,12,14,18,6,24,24,10,20],'產品線：SMT / 創控；客戶名稱 + 設備序號對得到機台就會自動連結');
+  return wb}
+$('#btnTemplate').onclick=async()=>{if(!window.XLSX){toast('Excel 元件載入失敗');return}await saveWb(templateWb(),'SMT客服看板_空白匯入範本.xlsx')};
+
+/* ---------- AI ---------- */
+$('#btnAI').onclick=()=>{const m=modal(`<h2>AI 快速建單</h2>
+  <p class="note">把客戶的 LINE / Email / 電話筆記貼上，AI 會整理成 ISSUE 欄位並對應到機台，你確認後再儲存。請先遮蔽個資與不必要的機密。</p>
+  <div class="samples"><span class="note">Demo 範例訊息：</span><button id="a_s1">LINE：噴射量不穩</button><button id="a_s2">Email：AOI 誤判</button><button id="a_s3">電話：Tower 停機</button></div>
+  <textarea id="a_txt" rows="7" placeholder="例：客戶C 那台 MY300 今天左邊打件又偏了，看起來是 pin 針歪掉，原廠說下週可以派人，請在 12/1 前處理完"></textarea>
+  <div class="row"><span class="note" id="a_st"></span><div class="actions"><button id="a_cancel">取消</button><button class="primary" id="a_go">整理成 ISSUE</button></div></div>`);
+  $('#a_cancel').onclick=closeModal;
+  const md=n=>{const x=new Date();x.setDate(x.getDate()+n);return `${x.getMonth()+1}/${x.getDate()}`};
+  const SAMPLES=[`【LINE】客戶D 工程師G：\n早安，我們 MY700-#7 這兩天噴錫量又忽大忽小，換了新的一批錫膏還是一樣，產線很急，麻煩 ${md(3)} 前派人來看一下，謝謝！`,
+    `【Email】主旨：AOI 誤判偏高\n您好，客戶A AOI-#2 本週誤判率從 2% 升到 6%，懷疑是光源老化，請協助安排檢查，希望 ${md(7)} 前有結果。`,
+    `【電話紀錄】客戶E 來電：Tower-#5 下午停機，畫面顯示料架感測器異常，重開機無效，目前整台停線，請盡快處理。`];
+  [1,2,3].forEach(k=>$('#a_s'+k).onclick=()=>{$('#a_txt').value=SAMPLES.at(k-1);$('#a_txt').focus()});
+  if(!sample)$('#a_st').textContent='AI 目前無法使用，會改用規則解析（只抓得到機台代號、日期與關鍵字）。';
+  $('#a_go').onclick=async()=>{const t=$('#a_txt').value.trim();if(!t)return;$('#a_go').disabled=true;$('#a_st').textContent='AI 整理中…';
+    if(!sample){closeModal();const p=ruleParse(t);issueModal(null,p);toast('已用規則解析帶入欄位，請確認後儲存');return}
+    const list=machines.map(x=>({id:x.id,customer:x.customer,model:x.model,serial:x.serial,owner:x.owner}));
+    const prompt=`你是半導體/SMT 設備客服助理。今天是 ${todayStr()}。把下面的客戶回報整理成一筆 ISSUE，只回傳 JSON 物件，欄位：
+machineId（從機台清單挑最符合的 id，不確定就 null）、customer、model、serial、status（設備狀態，只能是 ${STATUS.join('、')} 其中之一；停機/停線用「停機，維修中」）、symptom（現象，10 字內）、cause（原因，未知就空字串）、action（處理對策/下一步，一句話）、due（YYYY-MM-DD；原文有日期就用原文，沒有就依優先度：高=今天+3天、中=今天+7天、低=今天+14天）、priority（高/中/低；停機、停線、很急、盡快=高；影響品質但可生產=中；其他=低）、owner（負責工程師，沒提到就用機台的 owner）。
+除了 due 的推算規則外，不要編造原文沒有的資訊。
+機台清單：${JSON.stringify(list)}
+客戶回報：
+${t}`;
+    try{const r=await sample.json(prompt,{modelTier:'quick'});closeModal();
+      const p={};for(const k of['machineId','customer','model','serial','status','symptom','cause','action','due','owner','priority'])if(r&&r[k])p[k]=String(r[k]);
+      if(p.machineId&&!machines.some(x=>x.id===p.machineId))delete p.machineId;if(p.due&&!pd(p.due))delete p.due;if(p.priority&&!PRI.includes(p.priority))delete p.priority;
+      if(p.status&&!STATUS.includes(p.status))delete p.status;const hit=machines.find(x=>x.id===p.machineId);if(hit){p.customer=hit.customer;p.model=hit.model;p.serial=hit.serial;p.owner=p.owner||hit.owner}
+      p.log=[{d:todayStr(),t:'AI 建單原文：'+t.slice(0,300)}];issueModal(null,p);toast('AI 已填好欄位，確認後按儲存')}
+    catch(e){if(e&&e.code==='rate_limited'){$('#a_go').disabled=false;$('#a_st').textContent='使用太頻繁，稍等一下再試';return}
+      closeModal();issueModal(null,ruleParse(t));toast('AI 暫時無法使用，已改用規則解析，請確認後儲存')}}};
+function ruleParse(t){const p={log:[{d:todayStr(),t:'建單原文：'+t.slice(0,300)}]};
+  const hit=[...machines].sort((a,b)=>(b.serial||'').length-(a.serial||'').length).find(m=>m.serial&&t.toUpperCase().includes(m.serial.toUpperCase()));
+  if(hit){p.machineId=hit.id;p.customer=hit.customer;p.model=hit.model;p.serial=hit.serial;p.owner=hit.owner;p.status=hit.status}
+  else{const c=uniq(machines.map(m=>m.customer)).sort((a,b)=>b.length-a.length).find(c=>t.includes(c));if(c)p.customer=c}
+  p.priority=/停機|停線|很急|緊急|盡快|馬上/.test(t)?'高':/異常|不穩|偏高|誤判|偏移/.test(t)?'中':'低';
+  if(/停機|停線/.test(t))p.status='停機，維修中';
+  const dm=/(\d{1,2})\s*\/\s*(\d{1,2})/.exec(t);if(dm){const y=new Date().getFullYear(),d=new Date(y,+dm[1]-1,+dm[2]);if(d<new Date(Date.now()-864e5*30))d.setFullYear(y+1);p.due=fmt(d)}
+  else{const d=new Date();d.setDate(d.getDate()+({高:3,中:7,低:14})[p.priority]);p.due=fmt(d)}
+  const kw=['噴錫量','噴射量','誤判','感測器','打件','定位','校正','資料庫','噴頭','控制板'].find(k=>t.includes(k));p.symptom=kw?kw+'異常':t.replace(/【[^】]*】/g,'').trim().slice(0,20);
+  return p}
+$('#btnReport').onclick=async()=>{const m=modal(`<h2>AI 週報</h2><div class="report" id="r_out">產生中…</div>
+  <div class="row"><span class="note">內容依目前資料產生，送出前請再確認。</span><div class="actions"><button id="r_copy">複製</button><button id="r_close">關閉</button></div></div>`);
+  $('#r_close').onclick=closeModal;
+  $('#r_copy').onclick=async()=>{const t=$('#r_out').textContent;try{await navigator.clipboard.writeText(t);toast('已複製')}catch(e){const r=document.createRange();r.selectNodeContents($('#r_out'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('已選取，請按 Ctrl/⌘+C')}};
+  const LN=curLine||'全部產品線',VIs=VI(),VMs=VM(),VTs=VT();
+  const todo=VIs.filter(i=>!isDone(i)).map(i=>({產品線:lineOf(i),客戶:i.customer,型號:i.model,序號:i.serial,現象:i.symptom,原因:i.cause,對策:i.action,due:i.due,剩餘天數:daysLeft(i.due),負責:i.owner,狀態:i.state,紀錄:(i.log||[]).slice(-3)}));
+  const closed=VIs.filter(i=>isDone(i)&&daysLeft(i.closeDate)!==null&&daysLeft(i.closeDate)>=-14).map(i=>({產品線:lineOf(i),客戶:i.customer,型號:i.model,現象:i.symptom,原因:i.cause,對策:i.action,結案:i.closeDate}));
+  const down=VMs.filter(x=>!isNormal(x.status)).map(x=>mLabel(x)+'：'+x.status);
+  const prompt=`今天是 ${todayStr()}。請用繁體中文寫一份給主管的客服週報（範圍：${LN}），純文字（不要 Markdown 符號），段落：一、本週重點（2-3 句）二、已逾期與 7 天內到期（逐條：客戶/機台、問題、下一步、負責人）三、其他處理中 四、近兩週已結案 五、待辦事項（未完成、逾期優先）六、需要主管協助的事項（沒有就寫「無」）。只用下列資料，不要編造。
+機台總數：${VMs.length}；停機或異常機台：${JSON.stringify(down)}
+未結案：${JSON.stringify(todo)}
+近兩週已結案：${JSON.stringify(closed)}
+未完成待辦：${JSON.stringify(VTs.filter(t=>!t.done).map(t=>({產品線:lineOf(t),事項:t.title,到期:t.due,負責:t.owner,優先:t.priority})))}`;
+  const local=()=>{const o=$('#r_out');if(o)o.textContent='（AI 暫時無法使用，以下為系統依資料自動整理的版本）\n\n'+localReport()};
+  if(!sample){local();return}
+  try{await sample(prompt,{onText:({text})=>{const o=$('#r_out');if(o)o.textContent=text}})}catch(e){local()}};
+function localReport(){const VIs=VI(),todo=VIs.filter(i=>!isDone(i)),hot=todo.filter(i=>level(i)!=='open').sort((a,b)=>(a.due||'').localeCompare(b.due||'')),rest=todo.filter(i=>level(i)==='open');
+  const closed=VIs.filter(i=>isDone(i)&&daysLeft(i.closeDate)!==null&&daysLeft(i.closeDate)>=-14);const ln=i=>`・${curLine?'':'['+lineOf(i)+'] '}${i.customer} ${i.serial||i.model}｜${i.symptom}｜${i.action||'—'}｜${i.owner||'—'}｜Due ${slash(i.due)}`;
+  const td=VT().filter(t=>!t.done).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
+  return [`${curLine||'SMT＋創控'} 客服週報（${slash(todayStr())}）`,`一、本週重點\n未結案 ${todo.length} 筆，其中逾期 ${todo.filter(i=>level(i)==='over').length} 筆、7 天內到期 ${todo.filter(i=>level(i)==='soon').length} 筆；近兩週結案 ${closed.length} 筆。`,
+    `二、已逾期與 7 天內到期\n${hot.map(i=>(level(i)==='over'?'【逾期】':'【即將到期】')+ln(i).slice(1)).join('\n')||'無'}`,`三、其他處理中\n${rest.map(ln).join('\n')||'無'}`,
+    `四、近兩週已結案\n${closed.map(i=>`・${i.customer} ${i.serial||i.model}｜${i.symptom}｜結案 ${slash(i.closeDate)}`).join('\n')||'無'}`,
+    `五、待辦事項\n${td.map(t=>`・${t.title}｜${t.owner||'—'}｜到期 ${slash(t.due)||'—'}`).join('\n')||'無'}`,'六、需要主管協助的事項\n（請自行填寫）'].join('\n\n')}
+</script>
+
+</body></html>
