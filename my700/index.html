@@ -154,7 +154,11 @@ figcaption{padding:8px 12px;font-size:14px;color:var(--ink);line-height:1.45}
 #lb.on{display:flex}
 #lb img{max-width:100%;max-height:80vh;border-radius:10px;object-fit:contain}
 #lb p{color:#fff;max-width:900px;text-align:center;margin:0;font-size:17px}
-#lb button{position:absolute;top:14px;right:14px;min-height:46px;min-width:46px;border-radius:50%;border:0;background:#fff;color:#14245F;font-size:22px;font-weight:900}
+#lb .nv{position:absolute;top:50%;transform:translateY(-50%);min-width:52px;min-height:52px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#14245F;font-size:26px;font-weight:900}
+#lb .nv.l{left:12px}#lb .nv.r{right:12px}#lb .ct{color:#9fb0e6;font-size:14px}
+@media(max-width:700px){.figs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:6px;margin-inline:-4px}.figs figure{flex:0 0 78%;scroll-snap-align:start}.figs.one figure{flex-basis:100%}.figs img{height:170px}#lb .nv{top:auto;bottom:18px;transform:none}}
+.pq{background:var(--soft);border-radius:16px;padding:18px;margin:16px 0 8px}.pq img{width:100%;max-height:360px;object-fit:contain;background:#000;border-radius:12px;cursor:zoom-in}.pq .opts{margin-top:12px}
+#lb button#lbx{position:absolute;top:14px;right:14px;min-height:46px;min-width:46px;border-radius:50%;border:0;background:#fff;color:#14245F;font-size:22px;font-weight:900}
 .screen img{width:100%;max-height:300px;object-fit:contain;border-radius:10px;margin-top:12px;background:#000;cursor:zoom-in}
 .gal h2{margin-top:26px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -244,7 +248,7 @@ figcaption{padding:8px 12px;font-size:14px;color:var(--ink);line-height:1.45}
 <div id="cl"></div>
 </section>
 <section id="v-cards" hidden></section>
-<section id="v-photos" hidden class="gal"><h1>現場照片</h1><p class="lead">都是實際維修時拍的照片和原廠群組裡的截圖，點一下放大。人像、客戶檔名已裁掉。</p><div id="gl"></div></section>
+<section id="v-photos" hidden class="gal"><h1>現場照片</h1><p class="lead">都是實際維修時拍的照片和原廠群組裡的截圖，先做 10 題看照片答題，再往下看全部照片。點照片放大，可以左右切換。</p><div id="gl"></div></section>
 <section id="v-exam" hidden></section>
 <section id="v-tools" hidden>
 <h1>指令速查</h1><p class="lead">機台常沒有網路，要手打。照抄就好；打錯字會出現 command not found，關掉視窗重來。</p>
@@ -257,7 +261,7 @@ figcaption{padding:8px 12px;font-size:14px;color:var(--ink);line-height:1.45}
 <p class="small" style="margin-top:40px">漢民科技 TCT｜MY700 新人培訓 v2｜2026-12-31｜資料來源：SMT 維修經驗庫、故障排除 SOP 報告、Machine Calibration 校正紀錄、11/26 JPI 現場紀錄。未涵蓋的操作與安全步驟以 Mycronic 原廠手冊為準。學習進度只存在這台裝置的瀏覽器。</p>
 </main>
 </div>
-<div id="lb" role="dialog" aria-modal="true" aria-label="放大照片"><button id="lbx" aria-label="關閉">×</button><img id="lbi" alt=""><p id="lbc"></p></div>
+<div id="lb" role="dialog" aria-modal="true" aria-label="放大照片"><button id="lbx" aria-label="關閉">×</button><button class="nv l" id="lbp" aria-label="上一張">‹</button><img id="lbi" alt=""><p id="lbc"></p><span class="ct" id="lbn"></span><button class="nv r" id="lbnx" aria-label="下一張">›</button></div>
 
 <script>
 {
@@ -303,11 +307,34 @@ const LPH={0:{0:['cover-circle','cover-stuck']},1:{1:['conveyor','cb-board','cmo
 const CPH={'#1':['err255'],'#3':['cover-circle','cmot5','cb-connectors','fig46','err255','details'],'#2':['boot','dns-solution'],'#6':['term-netsetup','netsetup-menu','static','ip-address','ethtool'],'#4':['err-zaxis','conveyor'],'#5':['exch-mech'],'11/26':['db-warning','ps-compact','jmc-archive'],'12/11':['exch-1101136','dispense-eval'],'12/16':['eventlog','cassette-screen','cassette-ar02']};
 const MPH={cas:['cassette-ar02','cassette-screen','ejector-ag04'],conv:['conveyor','cover-loc'],cb:['cmot5','cb-board','fig46'],sw:['term-netsetup','calib']};
 const SPH=['err255','conveyor',null,'term-netsetup','db-warning','exch-mech'];
-function lb(n){$('lbi').src='img/'+n+'.jpg';$('lbi').alt=PH[n][0];$('lbc').textContent=PH[n][0];$('lb').classList.add('on');$('lbx').focus()}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(b){e.preventDefault();lb(b.dataset.ph)}});
-$('lb').addEventListener('click',e=>{if(e.target.id!=='lbi')$('lb').classList.remove('on')});
-addEventListener('keydown',e=>{if(e.key==='Escape')$('lb').classList.remove('on')});
-function photos(){const G=['機台與零件','錯誤畫面','終端機與網路','資料庫','校正'];$('gl').innerHTML=G.map(g=>`<h2>${g}</h2>`+fig(Object.keys(PH).filter(n=>PH[n][1]===g))).join('')}
+let LBS=[],LBI=0;
+function lbShow(){const n=LBS[LBI];$('lbi').src='img/'+n+'.jpg';$('lbi').alt=PH[n][0];$('lbc').textContent=PH[n][0];$('lbn').textContent=LBS.length>1?(LBI+1)+' / '+LBS.length:'';$('lbp').hidden=$('lbnx').hidden=LBS.length<2}
+function lb(n,set){LBS=set&&set.length?set:[n];LBI=Math.max(0,LBS.indexOf(n));lbShow();$('lb').classList.add('on');$('lbx').focus()}
+const lbGo=d=>{LBI=(LBI+d+LBS.length)%LBS.length;lbShow()},lbClose=()=>$('lb').classList.remove('on');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(b){e.preventDefault();const g=b.closest('.figs');lb(b.dataset.ph,g?[...g.querySelectorAll('[data-ph]')].map(x=>x.dataset.ph):null)}});
+$('lbp').onclick=e=>{e.stopPropagation();lbGo(-1)};$('lbnx').onclick=e=>{e.stopPropagation();lbGo(1)};
+$('lb').addEventListener('click',e=>{if(e.target.id==='lb'||e.target.id==='lbx')lbClose()});
+addEventListener('keydown',e=>{if(!$('lb').classList.contains('on'))return;if(e.key==='Escape')lbClose();if(e.key==='ArrowRight')lbGo(1);if(e.key==='ArrowLeft')lbGo(-1)});
+let tx=null;$('lb').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});$('lb').addEventListener('touchend',e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)lbGo(d<0?1:-1);tx=null});
+const PQ=[
+['cmot5','這塊銀色模組是什麼？',['XMB 控制板','CB 板上的 CMOT5 模組','CAN 卡','料匣 Cassette'],1,'CB 板上的 CMOT5。案例 #3 就是一塊 CB 板的 CMOT5 不亮燈。'],
+['cover-circle','要拆紅圈這塊黑蓋，第一件事是？',['直接拆','先開機看燈號','先關機斷電','先叫客戶停線就好'],2,'先關機斷電再拆。實際步驟以原廠手冊為準。'],
+['err255','剛搬過的機台跳這個 Error 255，第一步建議？',['馬上訂新的 CB 板','開機放半小時，關機再開一次','重灌軟體','改 IP'],1,'案例 #1：剛搬運的機台常是 CAN 卡受潮，開機放半小時再重開就好了。'],
+['details','錯誤視窗跳出來，要看完整訊息要按哪裡？',['OK','Details','Cancel','直接關掉'],1,'點開 Details 才看得到完整的錯誤訊息。'],
+['term-typo','這裡為什麼出現 command not found？',['沒切 root','網路線沒插','指令打錯：MY700 要打 ifconfig，不是 ipconfig','機台壞了'],2,'ipconfig 是 Windows 的指令，MY700 終端機要打 ifconfig。'],
+['term-noroot','這裡打 netsetup 找不到指令，原因是？',['提示字元是 $，還沒切 root','指令拼錯','機台沒開','沒裝網卡'],0,'提示字元 $ 是一般帳號，先 su root（變成 #）再打 netsetup。'],
+['ethtool','用 ethtool eth0 判斷網路線有沒有接通，要看哪一行？',['Speed','Duplex','Link detected','Port'],2,'看最下面的 Link detected：yes 是有接通，no 是線或插孔有問題。'],
+['dns-solution','JPSys 啟動卡住，原廠給的解法之一是？',['重灌系統','netsetup 把 primary nameserver 留空','換 CB 板','關掉防火牆'],1,'原廠說：讓機台連得到 DNS，或執行 netsetup 把 primary nameserver 留空（案例 #2）。'],
+['db-warning','跳出這個 JPI 警告，第一步該做什麼？',['不管它','重灌 JPI','到 JMC 做 Archive','刪掉資料庫'],2,'警告上寫要到 JMC 按 Archive。不夠的話再照 11/26 的方法壓縮資料庫。'],
+['ip-address','改 IP 時，這個畫面之前要先選哪兩個？',['DHCP → Quit','Netsetup → Static','Status → Hostname','Quit → OK'],1,'netsetup 選單選 Netsetup，再選 Static，然後才輸入 IP（案例 #6）。']
+];
+const pqS={i:0,a:null,ok:0,done:false};
+function pq(){const B=$('pqb');if(!B)return;if(pqS.done){const best=S.pq||0;B.innerHTML=`<h2>看照片答題：完成</h2><p style="font-size:20px">答對 <b>${pqS.ok} / ${PQ.length}</b>（最佳 ${best} / ${PQ.length}）</p><button class="btn acc" id="pqr">再做一次</button>`;$('pqr').onclick=()=>{Object.assign(pqS,{i:0,a:null,ok:0,done:false});pq()};return}
+const [n,qq,o,c,fb]=PQ[pqS.i],a=pqS.a;
+B.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">看照片答題</h2><span class="chip">${pqS.i+1} / ${PQ.length}</span></div><img src="img/${n}.jpg" alt="${PH[n][0]}" data-ph="${n}" style="margin-top:12px"><h3 style="margin-top:12px;font-size:21px">${qq}</h3><div class="opts">${o.map((x,j)=>`<button class="opt${a!=null?(j===c?' right':j===a?' wrong':''):''}" data-j="${j}"${a!=null?' disabled':''}>${x}</button>`).join('')}</div>${a!=null?`<div class="fb"><b style="color:${a===c?'var(--ok)':'var(--bad)'}">${a===c?'答對了。':'答錯了。'}</b> ${fb}</div><div style="text-align:right;margin-top:12px"><button class="btn" id="pqn">${pqS.i<PQ.length-1?'下一題':'看成績'}</button></div>`:''}`;
+B.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{pqS.a=+b.dataset.j;if(pqS.a===c)pqS.ok++;pq()});
+if($('pqn'))$('pqn').onclick=()=>{if(pqS.i<PQ.length-1){pqS.i++;pqS.a=null}else{pqS.done=true;S.pq=Math.max(S.pq||0,pqS.ok);save()}pq();B.scrollIntoView({block:'start'})}}
+function photos(){const G=['機台與零件','錯誤畫面','終端機與網路','資料庫','校正'];$('gl').innerHTML='<div class="pq" id="pqb"></div>'+G.map(g=>`<h2>${g}</h2>`+fig(Object.keys(PH).filter(n=>PH[n][1]===g))).join('');pq()}
 
 const L=[
 {w:1,t:'安全與作業守則',m:10,p:[
