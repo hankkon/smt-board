@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MY700 新人培訓</title>
+<meta name="claude:search" content="Mycronic MY700 噴印機的一個月新人培訓互動網站。依四週課程學習，點機台示意圖看模組說明，用真實維修案例一步步練習故障排除，做測驗並勾選驗收進度。深藍與白色的企業教材風格，類似線上課程或訓練手冊。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1230);--ink:light-dark(#151a2b,#e8ecf8);--navy:light-dark(#14245F,#9fb3ff);--deep:#14245F;--soft:light-dark(#EFF2FA,#16204a);--line:light-dark(#d5dbec,#2a366b);--mute:light-dark(#5a6078,#a5acc6);--acc:light-dark(#d9480f,#ff8a4c);--ok:light-dark(#1f7a4d,#5ed39a);--red:light-dark(#b42318,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+a{color:var(--navy)}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--deep);color:#fff;position:sticky;top:0;z-index:5}
+header .wrap{display:flex;gap:8px;align-items:center;padding:8px max(5vw,16px);flex-wrap:wrap}
+header b{font-size:18px;margin-right:auto;white-space:nowrap}
+nav{display:flex;gap:4px;overflow-x:auto;max-width:100%}
+nav a{flex:none;color:#dfe5ff;text-decoration:none;padding:10px 12px;border-radius:8px;font-size:15px;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:#fff;color:#14245F;font-weight:700}
+nav a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hero{background:linear-gradient(135deg,#0d1a4a,#14245F 55%,#3d5aa8);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px;align-items:center}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.08;margin:0 0 14px;font-weight:900}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.15;margin:0 0 10px;color:var(--navy)}
+h3{font-size:20px;margin:0 0 6px;color:var(--navy)}
+.hero p{color:#d6ddf7;max-width:36em}
+.prog{background:rgba(255,255,255,.12);border-radius:12px;padding:16px;margin-top:20px}
+.bar{height:14px;background:rgba(255,255,255,.2);border-radius:7px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:#ffb27a;width:0;transition:width .4s}
+.wk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.wk a{color:#fff;text-decoration:none;background:rgba(255,255,255,.1);border-radius:10px;padding:10px;font-size:14px;min-height:44px}
+.wk a b{display:block;font-size:16px}
+@media(max-width:520px){.wk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+svg.mach{width:100%;height:auto;display:block}
+.mod{cursor:pointer}
+.mod rect,.mod path{transition:fill .2s}
+.mod:hover rect,.mod.on rect{fill:#ffb27a}
+.mod text{pointer-events:none}
+.info{background:#fff;color:#151a2b;border-radius:12px;padding:14px 16px;margin-top:10px;min-height:96px}
+.info h3{color:#14245F}
+.small{font-size:14px;color:var(--mute)}
+.hero .small{color:#b9c3ea}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--soft);border-radius:14px;padding:18px 20px}
+.lesson{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.lesson input{width:24px;height:24px;flex:none;margin-top:4px;accent-color:#14245F}
+.lesson label{cursor:pointer}
+.lesson.done label{color:var(--mute)}
+.warn{border-left:5px solid var(--red);background:var(--soft);padding:12px 16px;border-radius:8px;margin:14px 0}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:20px;background:var(--line);margin-right:6px;white-space:nowrap}
+.tag.ok{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+.tag.tbd{background:color-mix(in srgb,var(--red) 18%,transparent);color:var(--red)}
+button{font:inherit;min-height:44px;padding:8px 16px;border-radius:10px;border:2px solid var(--navy);background:var(--bg);color:var(--navy);cursor:pointer;font-weight:700}
+button.pri{background:var(--deep);color:#fff;border-color:var(--deep)}
+input[type=search]{font:inherit;font-size:16px;width:100%;padding:10px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;counter-reset:s}
+@media(max-width:760px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.flow div{background:var(--soft);border-radius:12px;padding:14px;counter-increment:s}
+.flow div::before{content:counter(s);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--deep);color:#fff;font-weight:700;margin-bottom:6px}
+.flow div.key{background:var(--deep);color:#fff}.flow div.key b{color:#fff}.flow div.key::before{background:#ffb27a;color:#14245F}
+.flow b{display:block;color:var(--navy);font-size:18px}
+.cases{display:grid;gap:14px;margin-top:16px}
+.case{border:2px solid var(--line);border-radius:14px;padding:16px 18px}
+.case ol{margin:10px 0 0;padding-left:22px}
+.case li{margin:4px 0}
+.case li.hid{display:none}
+.case .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.filters button{border-width:1px;font-weight:500}
+.filters button[aria-pressed=true]{background:var(--deep);color:#fff}
+.q{border:2px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.q .opts{display:grid;gap:8px;margin-top:10px}
+.q .opts button{text-align:left;font-weight:500;border-width:1px;border-color:var(--line);color:var(--ink)}
+.q .opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--bg))}
+.q .opts button.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--bg))}
+.q .why{margin-top:10px;display:none}
+.q.ans .why{display:block}
+.score{font-size:44px;font-weight:900;color:var(--navy);line-height:1}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{background:var(--deep);color:#fff;text-align:left;padding:10px;font-size:15px}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:var(--soft)}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;overflow-wrap:anywhere;background:var(--soft);padding:2px 6px;border-radius:6px}
+.cp{min-height:36px;padding:4px 10px;font-size:14px;margin-top:6px}
+section[hidden]{display:none}
+footer{background:var(--deep);color:#c9d2f2;font-size:14px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap"><b>漢民 TCT｜MY700 新人培訓</b>
+<nav id="nav" aria-label="章節">
+<a href="#home">總覽</a><a href="#week1">第 1 週</a><a href="#week2">第 2 週</a><a href="#week3">第 3 週</a><a href="#week4">第 4 週</a><a href="#cases">案例練習</a><a href="#quiz">測驗</a><a href="#commands">指令卡</a><a href="#signoff">驗收表</a>
+</nav></div></header>
+
+<main>
+<section id="v-home">
+<div class="hero band"><div class="wrap">
+<div>
+<h1>一個月學會 Mycronic MY700</h1>
+<p>四週課程：先懂機台與安全，再練操作與校正，然後用真實維修案例學故障排除，最後學會找原廠、把案件結案。點右邊機台示意圖的各個模組，先認識它們。</p>
+<div class="prog">
+<div style="display:flex;justify-content:space-between;gap:8px"><span>我的學習進度</span><b id="pct">0%</b></div>
+<div class="bar"><i id="pbar"></i></div>
+<div class="wk" id="wk"></div>
+</div>
+<p class="small">進度只存在這台電腦的瀏覽器裡。教材取自 SMT 維修經驗庫、故障排除 SOP 報告、校正紀錄與現場紀錄。</p>
+</div>
+<div>
+<svg class="mach" viewBox="0 0 620 400" role="img" aria-label="MY700 模組示意圖，可點選各模組">
+<defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9edf8"/><stop offset="1" stop-color="#b8c3e2"/></linearGradient></defs>
+<ellipse cx="310" cy="378" rx="270" ry="14" fill="#0a1238" opacity=".5"/>
+<rect x="40" y="70" width="540" height="290" rx="18" fill="url(#g1)"/>
+<rect x="40" y="70" width="540" height="18" rx="9" fill="#fff" opacity=".6"/>
+<rect x="70" y="100" width="300" height="150" rx="10" fill="#1d2b66" opacity=".9"/>
+<rect x="80" y="110" width="280" height="130" rx="6" fill="#2d3f86"/>
+<g class="mod" data-k="head" tabindex="0"><rect x="170" y="118" width="96" height="58" rx="8" fill="#c7d1f0"/><rect x="206" y="176" width="24" height="20" fill="#c7d1f0"/><text x="218" y="152" text-anchor="middle" font-size="15" fill="#14245F" font-weight="700">噴頭/頭卡</text></g>
+<g class="mod" data-k="cas" tabindex="0"><rect x="270" y="118" width="80" height="58" rx="8" fill="#c7d1f0"/><text x="310" y="152" text-anchor="middle" font-size="15" fill="#14245F" font-weight="700">料匣</text></g>
+<g class="mod" data-k="conv" tabindex="0"><rect x="20" y="258" width="580" height="30" rx="6" fill="#c7d1f0"/><text x="310" y="279" text-anchor="middle" font-size="15" fill="#14245F" font-weight="700">軌道 Conveyor（前軌 / 後軌）</text></g>
+<g class="mod" data-k="cb" tabindex="0"><rect x="90" y="300" width="200" height="40" rx="6" fill="#c7d1f0"/><text x="190" y="325" text-anchor="middle" font-size="15" fill="#14245F" font-weight="700">CB 板 / CMOT5</text></g>
+<g class="mod" data-k="xmb" tabindex="0"><rect x="400" y="100" width="80" height="80" rx="8" fill="#c7d1f0"/><text x="440" y="145" text-anchor="middle" font-size="15" fill="#14245F" font-weight="700">XMB</text></g>
+<g class="mod" data-k="can" tabindex="0"><rect x="400" y="190" width="80" height="56" rx="8" fill="#c7d1f0"/><text x="440" y="223" text-anchor="middle" font-size="15" fill="#14245F" font-weight="700">CAN 卡</text></g>
+<g class="mod" data-k="emo" tabindex="0"><rect x="500" y="100" width="64" height="64" rx="32" fill="#c7d1f0"/><circle cx="532" cy="132" r="18" fill="#d9480f"/><text x="532" y="186" text-anchor="middle" font-size="14" fill="#14245F" font-weight="700">EMO</text></g>
+<g class="mod" data-k="sw" tabindex="0"><rect x="310" y="300" width="230" height="40" rx="6" fill="#c7d1f0"/><text x="425" y="325" text-anchor="middle" font-size="15" fill="#14245F" font-weight="700">軟體 JPSys / JPI / JMC</text></g>
+<text x="310" y="52" text-anchor="middle" font-size="13" fill="#b9c3ea">示意圖：只表示有哪些模組，位置以原廠手冊為準</text>
+</svg>
+<div class="info" id="info" aria-live="polite"><h3>點一個模組</h3><div>每個模組會顯示它是什麼，以及和它有關的真實案例。</div></div>
+</div>
+</div></div>
+<div class="band"><div class="wrap">
+<h2>一個月要做到四件事</h2>
+<div class="grid2" style="margin-top:14px">
+<div class="card"><h3>看懂機台</h3>說得出主要模組（軌道、CB 板、XMB、料匣、噴頭），分得清機台軟體 JPSys 和離線軟體 JPI、JMC、FLE、TransferTool。</div>
+<div class="card"><h3>會操作</h3>會設定進板模式、進出方向、pass-through 和 SMEMA 自動模式，會查 Machine Calibration 的 Last Accepted。</div>
+<div class="card"><h3>會判斷</h3>照 8 步流程排除故障，先軟後硬，會用交換法判斷零件好壞。</div>
+<div class="card"><h3>會求援與結案</h3>會用 ServiceMax 查料號、開 support case，每一案都回填 SMT 客服看板。</div>
+</div>
+<div class="warn"><b>安全第一：</b>這份教材沒涵蓋的機台操作和安全步驟，一律以 Mycronic 原廠手冊為準。第 1–2 週操作機台必須有帶教陪同。</div>
+</div></div>
+</section>
+
+<section id="v-week" hidden><div class="band"><div class="wrap" id="weekbox"></div></div></section>
+
+<section id="v-cases" hidden><div class="band"><div class="wrap">
+<h2>案例練習</h2>
+<p>先看現象，自己想「第一步做什麼」，再按「下一步」一步一步看真實的處理方式。紅色標籤是還沒有定論的案例，不要當成結論。</p>
+<input type="search" id="cs" placeholder="搜尋錯誤碼或關鍵字，例如 canic4、2400001、SMEMA" aria-label="搜尋案例">
+<div class="filters" id="cf"></div>
+<div class="cases" id="cl"></div>
+</div></div></section>
+
+<section id="v-quiz" hidden><div class="band"><div class="wrap">
+<div style="display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap">
+<div><h2>隨堂測驗</h2><p style="margin:0">每題都出自真實案例，答完會顯示解析。</p></div>
+<div style="text-align:right"><div class="score" id="sc">0 / 0</div><button id="qr" style="margin-top:8px">重新作答</button></div>
+</div>
+<div id="ql" style="margin-top:18px"></div>
+</div></div></section>
+
+<section id="v-commands" hidden><div class="band"><div class="wrap">
+<h2>指令速查卡</h2>
+<p>機台常沒有網路，要手打。照抄即可，打錯字會出現 command not found，關掉視窗重來。</p>
+<div class="scroll"><table class="stack"><thead><tr><th>用途</th><th>按鍵 / 指令</th><th>注意</th></tr></thead><tbody id="cmd"></tbody></table></div>
+</div></div></section>
+
+<section id="v-signoff" hidden><div class="band"><div class="wrap">
+<h2>一個月驗收表</h2>
+<p>帶教確認後勾選，日期會自動記下。</p>
+<div class="scroll"><table class="stack"><thead><tr><th>週</th><th>驗收項目</th><th>通過</th><th>日期</th></tr></thead><tbody id="so"></tbody></table></div>
+<p class="small">勾選只存在這台電腦的瀏覽器。正式簽核請用 PPT 最後一頁列印。</p>
+</div></div></section>
+</main>
+
+<footer class="band" style="padding-block:20px"><div class="wrap">漢民科技 TCT｜MY700 新人培訓｜2026-12-31｜資料來源：SMT 維修經驗庫 24 案、故障排除 SOP 報告、Machine Calibration 校正紀錄、11/26 JPI 現場紀錄</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const MODS={
+head:['噴頭 / 頭卡','頭卡（head control unit）標籤分 CMOT3 或 CMOT5。要用 BA 噴頭，需確認有 option fine pitch、清洗站和對應頭卡（#15）。料匣一裝上就報錯時，有 2 號頭就改裝 2 號頭測，排除 1 號頭撞傷（#5）。'],
+cas:['料匣 Cassette','噴錫與噴膠（ADVANJET）的 cassette、噴嘴不同（#23）。裝上就報 Mechanical stop、Pump motor current too high 時先換料匣測（#5）。停機等零件時膠材可放冰箱約一週，恢復後跑 extend purge（#10）。'],
+conv:['軌道 Conveyor','分前軌、後軌。進板模式在 user setup 設定；接上下游要改自動模式（#12、#13）。在 Hardware 單獨初始化軌道時寬度本來不會動，用 subsystem 的 conw 做寬度初始化（#10）。'],
+cb:['CB 板 / CMOT5','在 Conveyor 下方黑蓋內，左右各一塊。Error 255 canic4 時用對調法判斷：依手冊 Figure 46 改地址碼，問題跟著板子走就是板子壞（#3）。入口感測器數值調不到 25 以上也要換 CB 板（#12）。'],
+xmb:['XMB 控制板','位於主機箱左側。初始化偶爾報錯，EMO 正常時懷疑 XMB（#14，結果待確認）。更換前關機斷電。'],
+can:['CAN 卡','長途搬運、久未開機易受潮，造成 Error 255 canic4：開機放半小時、關機、再開（#1）。'],
+emo:['EMO 緊急開關','初始化報錯時先查最簡單的 EMO，正常再懷疑控制板（#14）。'],
+sw:['機台與離線軟體','JPSys：機台端系統，開機自動啟動（#2）。終端機：Alt+F3（筆電 Fn+Alt+F3）。JPI：離線編程，含元件庫資料庫。JMC：Archive、Compact DBs。FLE / LPS：離線編程，版本看 help／關於。TransferTool：Code 電腦傳程式，設定檔要填機台 IP（#6）。']
+};
+
+const WEEKS=[
+{t:'第 1 週｜認識機台與安全',d:'先學安全守則，再認識模組和軟體。驗收：口頭說明各模組位置，在帶教陪同下完成一次開機＋初始化。',
+ l:['讀完安全守則 7 條（本頁下方）','在首頁機台示意圖點完全部 8 個模組','分得清 JPSys、JPI、JMC、FLE、TransferTool 各做什麼','帶教陪同下開機，看到 Hardware initial OK','會開終端機（Alt+F3）並用 ifconfig 查 IP'],
+ x:`<h3 style="margin-top:22px">安全與作業守則</h3><ol>
+<li>拆蓋、更換或對調電路板、馬達等硬體前，一律先關機並斷開電源。</li>
+<li>接觸電路板時做好防靜電（防靜電手環，或先摸接地金屬）。</li>
+<li>改網路、資料庫、重裝軟體前，先確認有可回復的備份；沒有就先備份。</li>
+<li>對調電路板時依原廠手冊設定地址碼，拆下前先拍照記錄接線位置。</li>
+<li>換零件前後拍照，記錄料號與序號（保固、RoR 返修要用）。</li>
+<li>經驗庫的料號來自原廠對話，下單前用 ServiceMax 再確認是否仍有效。</li>
+<li>現場解不了，不要自己嘗試高風險操作，改由 ServiceMax 開 support case。</li></ol>
+<div class="warn">沒有涵蓋的操作與安全步驟，以 Mycronic 原廠手冊為準。</div>`},
+{t:'第 2 週｜日常操作與校正',d:'練進板設定、查校正紀錄、學保養重點。驗收：獨立完成進板設定，查出 4 項校正的 Last Accepted。',
+ l:['在 user setup 切換手動 / 自動模式各一次','設定 Direction Mode（例如 RightInLeftOut 右進左出）','用 pass-through 模式測一次進出板','做 update and calibration，讀入口感測器數值','到 Service → Machine Calibration 拍下 4 項的 Last Accepted'],
+ x:`<div class="grid2" style="margin-top:22px">
+<div class="card"><h3>進板與軌道（#12、#13）</h3><ul>
+<li>手動模式要把板子推到入口感測器位置，機台才會吃板</li>
+<li>只測程式進出板用 pass-through，不需要 holder 治具</li>
+<li>入口感測器數值需大於 25（16 不行）</li>
+<li>接上下游 SMEMA 一定要改自動模式，手動不會交握</li></ul></div>
+<div class="card"><h3>Machine Calibration 4 項</h3><ul>
+<li>Calibrate Conveyor Level</li><li>Calibrate Illumination</li><li>Calibrate Camera</li><li>Measure Nozzle Sensor</li></ul>
+<p class="small">日期看畫面右下 Last Accepted。客戶要證明有校正時，拍畫面並放大日期；截圖、校正日期一律照實，不可修改。</p></div>
+<div class="card"><h3>保養重點</h3><ul>
+<li>等零件停機：膠材可放冰箱約一週，或帶到附近同型機台客戶使用；恢復後跑 extend purge</li>
+<li>長途搬運、久未開機的機台易受潮，開機先通電穩定再初始化</li>
+<li>久未做年度 PM 的機台問題較多，提醒客戶按時 PM 並換 PM kit</li></ul></div></div>`},
+{t:'第 3 週｜故障排除',d:'學 8 步通用流程，再用 5 類真實案例練習。驗收：帶教給錯誤訊息，你說出先查什麼、怎麼判斷。',
+ l:['背熟 8 步通用流程','在案例練習做完「開機與初始化」類','做完「網路」與「軌道」類','做完「噴印料匣」與「資料庫」類','測驗拿到 8 分以上'],
+ x:`<h3 style="margin-top:22px">8 步通用流程（第 4、5 步最重要）</h3><div class="flow">
+<div><b>確認現象</b>何時開始、之前做了什麼、每次都發生嗎</div>
+<div><b>收集資訊</b>完整錯誤碼（點開 Details）、拍照、軟體版本</div>
+<div><b>查經驗庫</b>用錯誤碼搜尋；同一錯誤碼可能不同原因</div>
+<div class="key"><b>先軟後硬</b>先重開機、改設定、換程式，再拆機</div>
+<div class="key"><b>交換法</b>可疑零件與正常的對調，問題跟著走＝零件壞</div>
+<div><b>換零件</b>ServiceMax 查料號與庫存，急件請原廠加急</div>
+<div><b>升級原廠</b>開 support case，附描述、照片、影片、資料庫</div>
+<div><b>結案回填</b>看板記錄原因、步驟、零件、時間</div></div>
+<p style="margin-top:18px"><a href="#cases">到案例練習 →</a></p>`},
+{t:'第 4 週｜原廠支援與結案',d:'學會找原廠、保固規則和結案回填。驗收：跟一件真實案件到結案，自己寫看板紀錄。',
+ l:['用 ServiceMax 查一個料號（是否停產、適用機型、庫存）','說出開 support case 要附什麼','說出保固 1 年與過保 CB 板 RoR 的規則','跟一件真實案件到結案','自己完成一次 SMT 客服看板回填'],
+ x:`<div class="grid2" style="margin-top:22px">
+<div class="card"><h3>ServiceMax 與原廠（#24）</h3><ul>
+<li>查備件：料號、是否停產、適用機型、總部庫存</li>
+<li>急件可請原廠加急從瑞典出貨</li>
+<li>現場解不了：開 support case，附問題描述、照片、影片，必要時附資料庫</li>
+<li>零件保固 1 年；過保 CB 板原廠只有新品、不維修，可詢問 RoR 返修</li></ul></div>
+<div class="card"><h3>結案回填（每案必做）</h3><ul>
+<li>在 SMT 客服看板填原因、處理步驟、更換零件、處理時間</li>
+<li>換件前後照片、料號、序號一起附上</li>
+<li>沒解決也要回填目前做到哪一步</li>
+<li>新案例加進維修經驗庫，下一個人才查得到</li></ul></div></div>`}
+];
+
+const CASES=[
+{n:'#1',g:'開機與初始化',t:'新裝機 / 移機後 Hardware initial 失敗',e:'Error 255 canic4',s:'ok',st:['原因：CAN 卡受潮','開機後放著等半小時','關機','再開一次，確認 Hardware initial OK','仍失敗 → 依 #3 檢查 CB 板','提醒客戶：久未做年度 PM 的機台建議盡快排 PM']},
+{n:'#3',g:'開機與初始化',t:'初始化失敗，Conveyor 一塊 CB 板 CMOT5 不亮燈',e:'Error 255 canic4',s:'ok',st:['點開錯誤視窗 Details，確認是 servo / CB 板問題','關機斷電，打開 Conveyor 下方黑蓋（CB 板左右各一塊），開機看指示燈','先只對調 CMOT5（銀色模組）：問題沒轉移','對調時依手冊 Figure 46 改旋鈕地址碼，確認接頭插好','整塊 CB 板對調（白色接頭先擰鬆螺絲，卡扣往兩邊撥開）','問題轉移 → 判定 CB 板故障並更換']},
+{n:'#14',g:'開機與初始化',t:'初始化時偶爾報錯',e:'EMO / XMB',s:'tbd',st:['先檢查緊急開關 EMO 是否正常','EMO 正常 → 懷疑 XMB 控制板（主機箱左側）','更換 XMB 後重新初始化','待確認：是否已換 XMB、是否解決']},
+{n:'#2',g:'網路',t:'開機 JPSys 啟動失敗，卡在 configuring camera 之後',e:'jpsys start returned code 1',s:'ok',st:['重插 CAN 卡、netsetup 重設 IP 都無效 → 往 DNS 方向查','先確認有沒有系統備份可回復','su root 切成 root','執行 netsetup，primary nameserver 欄位留空（或讓機台連得到 DNS）','重開機確認 JPSys 正常啟動']},
+{n:'#6',g:'網路',t:'移機換網路插孔後改 IP，網路連不上',e:'Failed to bring up eth0',s:'tbd',st:['Alt+F3（筆電 Fn+Alt+F3）開終端機','ifconfig 查目前 IP','netsetup → Netsetup → Static → 輸入新 IP → OK','開機「Waiting up to 10 more seconds…」是正常的','Code 電腦 TransferTool 設定檔改成新 IP','ethtool eth0：Link detected 為 no 且線確定插好 → 原廠建議用 iso 重裝（先備份）','待確認：最後原因']},
+{n:'#4',g:'軌道與進板',t:'換 CB 板後進板報錯，前平台下不去',e:'Z-axis position is above safety position',s:'ok',st:['不要急著再換件，先懷疑程式設定','板子先放出來','先載入其他程式','到「編輯」找回原程式，修改板子類型','重新進板確認']},
+{n:'#10',g:'軌道與進板',t:'換 CB 板後前軌 Set width 報錯、寬度不動（後軌正常）',e:'Set width',s:'tbd',st:['Hardware 單獨初始化軌道時寬度本來不會動，過了不代表正常','subsystem 畫面點 conw 做寬度初始化','仍不動 → 關機重開、整機初始化，並錄軌道動作影片','初始化後先把後軌寬度設 100 測試','前後對調馬達 / 控制板看問題是否轉移','待確認：最後換了馬達還是控制板']},
+{n:'#12',g:'軌道與進板',t:'板子進不去或卡在入口',e:'入口感測器',s:'ok',st:['user setup 確認進板模式：手動要把板子推到入口感測器','設定 Direction Mode，例如 RightInLeftOut','只測進出板可用 pass-through，不需 holder 治具','做 update and calibration，看入口感測器數值（需 > 25）','調整感測器位置；調不上來 → 換 CB 板']},
+{n:'#13',g:'軌道與進板',t:'接上下游軌道（SMEMA）後跑程式，軌道不動',e:'SMEMA',s:'ok',st:['確認上下游 SMEMA 訊號線已接好','改成自動模式（手動不會跟上下游交握）','依產線配置設定進出方向（本例右進右出）','重新跑程式確認軌道會動']},
+{n:'#5',g:'噴印與料匣',t:'料匣一裝上就報錯（移機後突然出現）',e:'1100001 Mechanical stop / Error 24 / Pump motor current too high',s:'tbd',st:['確認是不是料匣一裝上就報錯','有 2 號頭就改裝 2 號頭測，排除 1 號頭撞傷','換另一個料匣測','仍報 → 指向 Z 軸（裝料匣後面帶滑塊的單元）','原廠建議更換料匣軟板與料匣馬達','待確認：是否已更換、結果']},
+{n:'#7',g:'噴印與料匣',t:'Z 量測完成後報錯，噴不到板子上（picoshot 噴頭）',e:'2400001 軌跡規劃錯誤',s:'ok',st:['同一噴頭在 demo 板噴正常 → 排除噴頭與機台','只有這個程式報錯 → 查程式 / cassette model','把 offline cassette model 的 frequency 調低（240 可正常；原廠另建議可試 180）','重新產生程式後試噴']},
+{n:'#15',g:'噴印與料匣',t:'能不能用 BA 噴頭',e:'知識速查',s:'kb',st:['確認有 option fine pitch','確認有清洗站','拆開頭卡看標籤是 CMOT3 還是 CMOT5','三項都符合再測試 BA 噴頭']},
+{n:'#23',g:'噴印與料匣',t:'客戶想從噴錫改成噴膠，要加購什麼',e:'知識速查',s:'kb',st:['噴膠用 ADVANJET，噴嘴與噴錫不同','加購噴膠 option','ADVANJET valve 與針筒支架（30 / 10CC）','噴膠用清潔站','Level sensor 升級','Holder Unit with Raised Motor（4026077）']},
+{n:'#8',g:'資料庫',t:'JMC 開啟報錯，找不到資料庫',e:'database not found',s:'tbd',st:['先用 offline computer 的 backup HDD 回復','不行再依原廠建議重新安裝 JPI','待確認：最後結果']},
+{n:'#19',g:'資料庫',t:'客戶元件庫設定亂掉',e:'元件庫',s:'tbd',st:['確認用 FLE 還是 LPS，在 help / 關於查版本','重裝前先 Backup','在 FLE 把之前的程式全部導出','重裝 JPI（重裝後原元件庫會不見）','仍不行 → 從 0 安裝，或 ServiceMax 開 case','待確認：結果']},
+{n:'#20',g:'資料庫',t:'FLE 資料庫滿了',e:'archive error（SQL）',s:'ok',st:['先用上次 backup 還原，讓機台恢復運作','參考 ServiceMax 類似 archive error 案例','仍不行 → 開 case，把資料庫交給瑞典修復']},
+{n:'11/26',g:'資料庫',t:'JPI 資料庫超過安全容量',e:'database exceeds safe level',s:'ok',st:['系統管理員開 PowerShell','用 DAO CompactDatabase 壓縮 InventoryServerProduction.mdb（指令見指令卡）','新檔換上，舊檔改名 _old.mdb 留備份','JMC 刪 Layout，再做 Compact DBs（1.94 → 約 1.5 GB）','12/11 又跳：建議先用 JMC Archive，再查哪個資料表在長（追蹤中）']}
+];
+
+const Q=[
+['開機出現 Error 255 canic4，機台剛長途搬運過。第一步最該做什麼？',['馬上拆開對調 CB 板','開機放半小時、關機再開','重裝系統','直接訂 XMB'],1,'#1：CAN 卡受潮。先做不拆機的「放置後重開」，無效再依 #3 查 CB 板。'],
+['用交換法對調 CB 板後，問題跟著板子轉移了，代表？',['線材壞了','CB 板故障','地址碼正常','要重裝 JPI'],1,'#3：問題跟著板子走＝板子壞；沒轉移就查線材或其他部件。'],
+['在 MY700 執行 netsetup 前一定要先做什麼？',['su root','ifconfig','重開機','拔網路線'],0,'#2：不先切 root，設定存不進去。'],
+['機台改 IP 後，還有哪裡一定要一起改？',['JMC 的 Layout','Code 電腦 TransferTool 設定檔','EMO','料匣馬達'],1,'#6：不改 TransferTool 設定檔就傳不了程式。'],
+['接上下游 SMEMA 後軌道不動，最可能漏了什麼？',['沒改成自動模式','沒換 CB 板','沒做 Camera 校正','沒壓縮資料庫'],0,'#13：手動模式不會跟上下游交握。'],
+['入口感測器數值要多少以上才行？',['10','16','大於 25','100'],2,'#12：16 不行，需大於 25；調不上來要換 CB 板。'],
+['報 2400001 軌跡規劃錯誤，demo 板卻噴得正常。該查什麼？',['噴頭撞傷','offline cassette model 的 frequency','EMO','CAN 卡'],1,'#7：frequency 太高，調到 240 可正常噴印。'],
+['只想測程式能不能進出板，不想裝 holder 治具，用什麼模式？',['手動模式','pass-through 模式','Archive 模式','Static 模式'],1,'#12：pass-through 不需要 holder 治具。'],
+['JPI 跳 database exceeds safe level，壓縮前要怎麼處理舊檔？',['直接刪掉','改名 _old.mdb 留作備份','寄給客戶','不用管'],1,'11/26 現場紀錄：舊檔留作備份，再換上壓縮後的新檔。'],
+['過保的 CB 板壞了，原廠怎麼處理？',['免費維修','只有新品、不維修，可詢問 RoR 返修','送回漢民修','不能買'],1,'#24：零件保固 1 年；過保 CB 板只有新品，可詢問 RoR。'],
+['在 Hardware 單獨初始化軌道通過了，但軌道寬度還是不動。正確理解是？',['軌道正常','單獨初始化時寬度本來不會動，要用 conw 做寬度初始化','要換 XMB','要重裝系統'],1,'#10：初始化過了不代表軌道正常。'],
+['等零件停機時，cassette 裡的膠材怎麼辦？',['直接丟掉','放冰箱約一週，或帶到附近同型機台客戶使用','留在機台上','加熱保存'],1,'#10：機台恢復後跑一次 extend purge。']
+];
+
+const CMD=[
+['開終端機','Alt+F3（筆電 Fn+Alt+F3）','打錯字出現 command not found，關掉重來'],
+['切成 root','su root','不先切 root，netsetup 設定存不進去'],
+['查 IP','ifconfig',''],
+['改 IP / DNS','netsetup','選 Netsetup → Static；開機 Waiting up to 10 more seconds 是正常的'],
+['看網卡連線','ethtool eth0','看 Link detected 是 yes 或 no'],
+['JPI 資料庫位置','C:\\Program Files (x86)\\MYCRONIC\\Common Files\\Inventory\\db\\InventoryServerProduction.mdb','機台無完整 Access、無網路'],
+['壓縮 JPI 資料庫','(New-Object -Com DAO.DBEngine.120).CompactDatabase("C:\\Program Files (x86)\\MYCRONIC\\Common Files\\Inventory\\db\\InventoryServerProduction.mdb","C:\\c.mdb")','系統管理員 PowerShell；之後換檔、舊檔改名 _old.mdb']
+];
+
+const SO=[
+[1,'說出安全守則 7 條；指出 CB 板、XMB、EMO、料匣'],
+[1,'帶教陪同完成開機、Hardware initial；會開終端機查 IP'],
+[2,'獨立設定手動 / 自動、Direction Mode、pass-through'],
+[2,'查出 4 項 Machine Calibration 的 Last Accepted 並拍照'],
+[3,'給一個錯誤訊息（如 Error 255 canic4、2400001），講出判斷順序'],
+[3,'說明交換法怎麼判斷 CB 板是否故障（#3）'],
+[4,'用 ServiceMax 查一個料號；說出開 support case 要附什麼'],
+[4,'跟一件真實案件到結案，完成看板回填']
+];
+
+const KEY='my700-train-v1';
+let S={lessons:{},quiz:{},sign:{},steps:{},seen:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>S);
+
+function progress(){
+  let tot=0,done=0;
+  const per=WEEKS.map((w,i)=>{const d=w.l.filter((_,j)=>S.lessons[i+'-'+j]).length;tot+=w.l.length;done+=d;return [d,w.l.length]});
+  const p=Math.round(done/tot*100);
+  $('pct').textContent=p+'%';$('pbar').style.width=p+'%';
+  $('wk').innerHTML=per.map(([d,n],i)=>`<a href="#week${i+1}"><b>第 ${i+1} 週</b>${d} / ${n} 完成</a>`).join('');
+}
+
+function showMod(k,g){
+  const [t,d]=MODS[k];S.seen[k]=1;save();
+  document.querySelectorAll('.mod').forEach(m=>m.classList.toggle('on',m===g));
+  $('info').innerHTML=`<h3>${t}</h3><div>${d}</div><div class="small" style="color:#5a6078;margin-top:6px">已看過 ${Object.keys(S.seen).length} / 8 個模組</div>`;
+}
+document.querySelectorAll('.mod').forEach(g=>{
+  g.setAttribute('role','button');
+  g.addEventListener('click',()=>showMod(g.dataset.k,g));
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showMod(g.dataset.k,g)}});
+});
+
+function week(i){
+  const w=WEEKS[i];
+  $('weekbox').innerHTML=`<h2>${w.t}</h2><p>${w.d}</p><div class="card"><h3>本週任務</h3>${w.l.map((l,j)=>{const id='L'+i+'-'+j,c=S.lessons[i+'-'+j];return `<div class="lesson${c?' done':''}"><input type="checkbox" id="${id}" data-k="${i}-${j}"${c?' checked':''}><label for="${id}">${l}</label></div>`}).join('')}</div>${w.x}
+  <div style="display:flex;justify-content:space-between;margin-top:24px;gap:8px;flex-wrap:wrap">${i>0?`<a href="#week${i}">← 第 ${i} 週</a>`:'<span></span>'}${i<3?`<a href="#week${i+2}">第 ${i+2} 週 →</a>`:'<a href="#signoff">到驗收表 →</a>'}</div>`;
+  $('weekbox').querySelectorAll('input').forEach(x=>x.addEventListener('change',()=>{S.lessons[x.dataset.k]=x.checked;x.closest('.lesson').classList.toggle('done',x.checked);save();progress()}));
+}
+
+let grp='全部';
+const GR=['全部','開機與初始化','網路','軌道與進板','噴印與料匣','資料庫'];
+function cases(){
+  $('cf').innerHTML=GR.map(g=>`<button aria-pressed="${g===grp}" data-g="${g}">${g}</button>`).join('');
+  $('cf').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{grp=b.dataset.g;cases()}));
+  const q=$('cs').value.trim().toLowerCase();
+  const list=CASES.filter(c=>(grp==='全部'||c.g===grp)&&(!q||(c.n+c.t+c.e+c.st.join()).toLowerCase().includes(q)));
+  const lab={ok:['ok','已解決'],tbd:['tbd','待確認'],kb:['','知識速查']};
+  $('cl').innerHTML=list.length?list.map(c=>{const k=c.n,sh=S.steps[k]||0,[cl,lt]=lab[c.s];return `<div class="case"><div><span class="tag">${c.n}</span><span class="tag">${c.g}</span><span class="tag ${cl}">${lt}</span></div>
+  <h3 style="margin-top:8px">${c.t}</h3><div class="small">錯誤 / 關鍵字：${esc(c.e)}</div>
+  <ol>${c.st.map((s,j)=>`<li class="${j<sh?'':'hid'}"${s.startsWith('待確認')?' style="color:var(--red)"':''}>${esc(s)}</li>`).join('')}</ol>
+  <div class="row">${sh<c.st.length?`<button class="pri" data-n="${k}" data-a="1">${sh?'下一步':'先想想第一步，再看答案'}</button><button data-n="${k}" data-a="all">全部顯示</button>`:'<span class="tag ok">看完了</span>'}${sh?`<button data-n="${k}" data-a="0">重來</button>`:''}</div></div>`}).join(''):'<p>找不到符合的案例，換個關鍵字試試。</p>';
+  $('cl').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const c=CASES.find(x=>x.n===b.dataset.n),a=b.dataset.a;S.steps[c.n]=a==='all'?c.st.length:a==='0'?0:(S.steps[c.n]||0)+1;save();cases()}));
+}
+$('cs').addEventListener('input',cases);
+
+function quiz(){
+  const n=Object.keys(S.quiz).length,r=Q.filter((q,i)=>S.quiz[i]===q[2]).length;
+  $('sc').textContent=`${r} / ${Q.length}`;
+  $('ql').innerHTML=Q.map((q,i)=>{const a=S.quiz[i];return `<div class="q${a!=null?' ans':''}"><b>${i+1}. ${q[0]}</b><div class="opts">${q[1].map((o,j)=>`<button data-i="${i}" data-j="${j}" class="${a!=null?(j===q[2]?'right':j===a?'wrong':''):''}"${a!=null?' disabled':''}>${o}</button>`).join('')}</div><div class="why">${a===q[2]?'<b style="color:var(--ok)">答對了。</b>':'<b style="color:var(--red)">答錯了。</b>'}${q[3]}</div></div>`}).join('');
+  $('ql').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{S.quiz[b.dataset.i]=+b.dataset.j;save();quiz()}));
+}
+$('qr').addEventListener('click',()=>{S.quiz={};save();quiz()});
+
+function cmds(){
+  $('cmd').innerHTML=CMD.map((c,i)=>`<tr><td><b>${c[0]}</b></td><td><code>${esc(c[1])}</code><br><button class="cp" data-i="${i}">複製</button></td><td>${c[2]}</td></tr>`).join('');
+  $('cmd').querySelectorAll('.cp').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(CMD[b.dataset.i][1]);b.textContent='已複製'}catch(e){b.textContent='請手動選取'}setTimeout(()=>b.textContent='複製',1500)}));
+}
+
+function sign(){
+  $('so').innerHTML=SO.map((s,i)=>{const v=S.sign[i];return `<tr><td>${s[0]}</td><td>${s[1]}</td><td><input type="checkbox" id="S${i}" data-i="${i}" aria-label="通過" style="width:24px;height:24px;accent-color:#14245F"${v?' checked':''}></td><td>${v?esc(v):''}</td></tr>`}).join('');
+  $('so').querySelectorAll('input').forEach(x=>x.addEventListener('change',()=>{const d=new Date();S.sign[x.dataset.i]=x.checked?`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`:'';save();sign()}));
+}
+
+const VIEWS=['home','cases','quiz','commands','signoff'];
+function route(){
+  let h=location.hash.slice(1)||'home';
+  const wm=h.match(/^week([1-4])$/);
+  if(!wm&&!VIEWS.includes(h))h='home';
+  document.querySelectorAll('main>section').forEach(s=>s.hidden=true);
+  if(wm){$('v-week').hidden=false;week(+wm[1]-1)}else $('v-'+h).hidden=false;
+  const cur=wm?'week'+wm[1]:h;
+  document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+cur?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(h==='cases')cases();if(h==='quiz')quiz();if(h==='commands')cmds();if(h==='signoff')sign();
+  progress();
+  if(location.hash)scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
