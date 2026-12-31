@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MY700 新人培訓</title>
-<meta name="claude:search" content="Mycronic MY700 噴印機一個月新人培訓 App。依 20 天課表逐頁上課並做小測，在機台圖上點模組學習，用分支情境的故障模擬器練習排除，翻術語卡、查真實案例庫、考結業測驗並取得結業證明。深藍側欄、白色內容區的線上課程介面，類似 e-learning 平台或訓練 LMS。">
+<meta name="claude:search" content="Mycronic MY700 噴印機一個月新人培訓 App。依 20 天課表逐頁上課並做小測，在機台圖上點模組學習，用分支情境的故障模擬器練習排除，看實際維修現場照片，翻術語卡、查真實案例庫、考結業測驗並取得結業證明。深藍側欄、白色內容區的線上課程介面，類似 e-learning 平台或訓練 LMS。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -143,6 +143,20 @@ tr:nth-child(even) td{background:var(--soft)}
 .cert h2{font-size:34px}
 @media(max-width:600px){table{font-size:14px}.stack2 thead{display:none}.stack2 tr{display:grid;padding-block:10px}.stack2 td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack2 td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute)}.stack2 td:empty{display:none}}
 section[hidden]{display:none}
+.figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:16px 0}
+.figs.one{grid-template-columns:minmax(0,520px)}
+figure{margin:0;background:var(--soft);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+figure button{border:0;padding:0;background:#000;display:block;cursor:zoom-in}
+figure img{width:100%;height:190px;object-fit:cover;display:block}
+.figs.one figure img{height:auto;max-height:420px;object-fit:contain}
+figcaption{padding:8px 12px;font-size:14px;color:var(--ink);line-height:1.45}
+#lb{position:fixed;inset:0;background:rgba(5,8,20,.92);z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:12px}
+#lb.on{display:flex}
+#lb img{max-width:100%;max-height:80vh;border-radius:10px;object-fit:contain}
+#lb p{color:#fff;max-width:900px;text-align:center;margin:0;font-size:17px}
+#lb button{position:absolute;top:14px;right:14px;min-height:46px;min-width:46px;border-radius:50%;border:0;background:#fff;color:#14245F;font-size:22px;font-weight:900}
+.screen img{width:100%;max-height:300px;object-fit:contain;border-radius:10px;margin-top:12px;background:#000;cursor:zoom-in}
+.gal h2{margin-top:26px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack2 td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -156,6 +170,7 @@ section[hidden]{display:none}
 <a href="#learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-5a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h5z"/></svg>課程</a>
 <a href="#machine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M2 20h20M8 9h4v4H8z"/></svg>認識<span class="long">機台</span></a>
 <a href="#sim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>模擬<span class="long">排障</span></a>
+<a href="#photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 17l-5-5-9 7"/></svg>現場<span class="long">照片</span></a>
 <a href="#cases"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>案例<span class="long">庫</span></a>
 <a href="#cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="6" width="14" height="14" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v11"/></svg>術語<span class="long">卡</span></a>
 <a href="#exam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>結業<span class="long">測驗</span></a>
@@ -229,6 +244,7 @@ section[hidden]{display:none}
 <div id="cl"></div>
 </section>
 <section id="v-cards" hidden></section>
+<section id="v-photos" hidden class="gal"><h1>現場照片</h1><p class="lead">都是實際維修時拍的照片和原廠群組裡的截圖，點一下放大。人像、客戶檔名已裁掉。</p><div id="gl"></div></section>
 <section id="v-exam" hidden></section>
 <section id="v-tools" hidden>
 <h1>指令速查</h1><p class="lead">機台常沒有網路，要手打。照抄就好；打錯字會出現 command not found，關掉視窗重來。</p>
@@ -241,6 +257,7 @@ section[hidden]{display:none}
 <p class="small" style="margin-top:40px">漢民科技 TCT｜MY700 新人培訓 v2｜2026-12-31｜資料來源：SMT 維修經驗庫、故障排除 SOP 報告、Machine Calibration 校正紀錄、11/26 JPI 現場紀錄。未涵蓋的操作與安全步驟以 Mycronic 原廠手冊為準。學習進度只存在這台裝置的瀏覽器。</p>
 </main>
 </div>
+<div id="lb" role="dialog" aria-modal="true" aria-label="放大照片"><button id="lbx" aria-label="關閉">×</button><img id="lbi" alt=""><p id="lbc"></p></div>
 
 <script>
 {
@@ -248,6 +265,49 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const td=()=>ymd(new Date());
+const PH={
+'conveyor':['軌道 Conveyor 與噴印區（原廠群組截圖）','機台與零件'],
+'cb-board':['Conveyor 下方的 CB 板（#3）','機台與零件'],
+'cmot5':['CB 板上的銀色模組 CMOT5（#3）','機台與零件'],
+'cover-loc':['CB 板在這塊黑色蓋子下面（#3）','機台與零件'],
+'cover-circle':['紅圈：要拆的黑色蓋子位置。拆之前一定先關機斷電（#3）','機台與零件'],
+'cover-stuck':['左側蓋子會被後面的零件卡住，要先把零件排開（#3）','機台與零件'],
+'cb-connectors':['CB 板上的白色接頭：先擰鬆固定螺絲，卡扣往兩邊撥開（#3）','機台與零件'],
+'fig46':['原廠手冊 Figure 46：前後 CB 板與地址碼旋鈕位置（#3）','機台與零件'],
+'cassette-ar02':['AR 料匣（MYCRONIC JET PRINTING，編號 02）','機台與零件'],
+'ejector-ag04':['EJECTOR AG 04（料號 L-038-0311）包裝','機台與零件'],
+'err255':['Error 255 when loading servo canic4 錯誤視窗（#1、#3）','錯誤畫面'],
+'details':['紅圈：錯誤視窗要點開 Details 看完整訊息','錯誤畫面'],
+'err-zaxis':['換 CB 板後進板報錯的畫面（#4）','錯誤畫面'],
+'exch-mech':['Command Exchange Cassette failed，Error 1100001 Mechanical stop（#5）','錯誤畫面'],
+'exch-1101136':['Exchange Cassette 失敗，泵馬達電流太高 1101136（12/11 現場，原因待確認）','錯誤畫面'],
+'eventlog':['事件紀錄「警報事件」：Jetting failed、Piezo over-current（12/16 現場，原因待確認）','錯誤畫面'],
+'cassette-screen':['料匣畫面：Head1 目前裝的料匣型號與序號','錯誤畫面'],
+'dispense-eval':['Dispense Eval Board 點膠測試畫面（12/11 現場）','錯誤畫面'],
+'boot':['開機自檢畫面：依序檢查 disk、database、UPS…（#2）','終端機與網路'],
+'dns-solution':['原廠給的 JPSys 啟動失敗解法：讓機台連得到 DNS，或 netsetup 把 primary nameserver 留空（#2）','終端機與網路'],
+'term-netsetup':['root 身分（提示字元是 #）下先 ifconfig 看 IP，再打 netsetup','終端機與網路'],
+'netsetup-menu':['netsetup 選單：選 Netsetup（Network Setup）','終端機與網路'],
+'static':['選 Static（固定 IP）','終端機與網路'],
+'ip-address':['輸入新 IP 後按 OK','終端機與網路'],
+'term-typo':['打成 ipconfig 會出現 command not found；MY700 要打 ifconfig','終端機與網路'],
+'term-noroot':['一般帳號（提示字元是 $）打 netsetup 會找不到指令，要先 su root','終端機與網路'],
+'ethtool':['ethtool eth0：最下面看 Link detected 是 yes 還是 no（#6）','終端機與網路'],
+'db-warning':['JPI 警告：資料庫超過安全容量，要到 JMC 做 Archive','資料庫'],
+'jmc-archive':['JMC → Backup, Restore & Database maintenance：Compact DBs 與 Archive','資料庫'],
+'ps-compact':['11/26 現場：在 DB 資料夾用 PowerShell 換檔（舊檔改名、新檔複製回去）','資料庫'],
+'calib':['Service → Machine Calibration 畫面，左側是各校正項目','校正']
+};
+const fig=(ns,one)=>ns&&ns.length?`<div class="figs${one||ns.length===1?' one':''}">${ns.map(n=>`<figure><button data-ph="${n}" aria-label="放大：${PH[n][0]}"><img src="img/${n}.jpg" alt="${PH[n][0]}" loading="lazy"></button><figcaption>${PH[n][0]}</figcaption></figure>`).join('')}</div>`:'';
+const LPH={0:{0:['cover-circle','cover-stuck']},1:{1:['conveyor','cb-board','cmot5','cassette-ar02','ejector-ag04']},2:{0:['term-netsetup','jmc-archive']},3:{0:['boot'],1:['err255','details']},6:{0:['calib']},8:{0:['details'],1:['err-zaxis']},9:{0:['cover-loc','cmot5','cb-board'],1:['fig46','cb-connectors','cover-stuck']},10:{0:['term-netsetup','netsetup-menu','static','ip-address','term-typo','term-noroot','ethtool'],1:['boot','dns-solution']},11:{1:['db-warning','jmc-archive','ps-compact']}};
+const CPH={'#1':['err255'],'#3':['cover-circle','cmot5','cb-connectors','fig46','err255','details'],'#2':['boot','dns-solution'],'#6':['term-netsetup','netsetup-menu','static','ip-address','ethtool'],'#4':['err-zaxis','conveyor'],'#5':['exch-mech'],'11/26':['db-warning','ps-compact','jmc-archive'],'12/11':['exch-1101136','dispense-eval'],'12/16':['eventlog','cassette-screen','cassette-ar02']};
+const MPH={cas:['cassette-ar02','cassette-screen','ejector-ag04'],conv:['conveyor','cover-loc'],cb:['cmot5','cb-board','fig46'],sw:['term-netsetup','calib']};
+const SPH=['err255','conveyor',null,'term-netsetup','db-warning','exch-mech'];
+function lb(n){$('lbi').src='img/'+n+'.jpg';$('lbi').alt=PH[n][0];$('lbc').textContent=PH[n][0];$('lb').classList.add('on');$('lbx').focus()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(b){e.preventDefault();lb(b.dataset.ph)}});
+$('lb').addEventListener('click',e=>{if(e.target.id!=='lbi')$('lb').classList.remove('on')});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('lb').classList.remove('on')});
+function photos(){const G=['機台與零件','錯誤畫面','終端機與網路','資料庫','校正'];$('gl').innerHTML=G.map(g=>`<h2>${g}</h2>`+fig(Object.keys(PH).filter(n=>PH[n][1]===g))).join('')}
 
 const L=[
 {w:1,t:'安全與作業守則',m:10,p:[
@@ -376,6 +436,8 @@ const CASES=[
 ['#19','資料庫','客戶元件庫設定亂掉','元件庫','tbd',['查 FLE / LPS 版本','先 Backup，FLE 導出全部程式','重裝 JPI（原元件庫會不見）','仍不行 → 從 0 安裝或開 case','待確認：結果']],
 ['#20','資料庫','FLE 資料庫滿了','archive error（SQL）','ok',['用上次 backup 還原','參考 ServiceMax 類似案例','仍不行 → 開 case 交給瑞典']],
 ['11/26','資料庫','JPI 資料庫超過安全容量','database exceeds safe level','ok',['PowerShell DAO CompactDatabase','新檔換上，舊檔 _old.mdb','JMC 刪 Layout + Compact DBs','12/11 又跳：先 JMC Archive，再查資料表（追蹤中）']],
+['12/11','噴印與料匣','現場：Exchange Cassette 失敗，點膠只噴一點就停','1101136 泵馬達電流太高','tbd',['Exchange Cassette 時報泵馬達電流太高 1101136','同日點膠只噴一點就停','原因未定；曾懷疑 Ejector 藍膠回流或堵塞，沒有證實','待確認：處理方式與結果']],
+['12/16','噴印與料匣','現場：Jetting failed，Piezo over-current','Piezo over-current detected, piezo output disabled. Head 1','tbd',['事件紀錄：Jetting failed on strip 2 of 16','Axis e：Piezo over-current detected，piezo output disabled，Head 1','當時料匣：AR Senju LFAC60:jp501','待確認：原因與處理結果']],
 ['#24','原廠支援','怎麼查備件、開 support case','ServiceMax','kb',['查料號、停產、適用機型、庫存','急件請原廠加急','開 support case 附描述、照片、影片、資料庫','保固 1 年；過保 CB 板可詢問 RoR']]
 ];
 
@@ -438,7 +500,7 @@ function learn(){
 
 function lesson(){
   const l=L[cur.lesson],tot=l.p.length+1,pg=cur.page,q=l.q,a=cur.ans,ok=a===q[2];
-  const body=pg<l.p.length?`<div class="page">${l.p[pg]}</div>`:`<div class="page"><span class="chip">小測</span><h2 style="margin-top:10px">${q[0]}</h2><div class="opts">${q[1].map((o,j)=>`<button class="opt${a!=null?(j===q[2]?' right':j===a?' wrong':''):''}" data-j="${j}"${a!=null?' disabled':''}>${o}</button>`).join('')}</div>${a!=null?`<div class="fb"><b style="color:${ok?'var(--ok)':'var(--bad)'}">${ok?'答對了，這堂完成。':'再想想。'}</b> ${q[3]}</div>`:''}</div>`;
+  const body=pg<l.p.length?`<div class="page">${l.p[pg]}${fig((LPH[cur.lesson]||{})[pg])}</div>`:`<div class="page"><span class="chip">小測</span><h2 style="margin-top:10px">${q[0]}</h2><div class="opts">${q[1].map((o,j)=>`<button class="opt${a!=null?(j===q[2]?' right':j===a?' wrong':''):''}" data-j="${j}"${a!=null?' disabled':''}>${o}</button>`).join('')}</div>${a!=null?`<div class="fb"><b style="color:${ok?'var(--ok)':'var(--bad)'}">${ok?'答對了，這堂完成。':'再想想。'}</b> ${q[3]}</div>`:''}</div>`;
   const right=pg<l.p.length?`<button class="btn" id="nx">${pg===l.p.length-1?'去做小測':'下一頁'}</button>`:a!=null&&!ok?`<button class="btn" id="rt">重新作答</button>`:ok?(cur.lesson<L.length-1?`<a class="btn acc" href="#lesson-${cur.lesson+2}">下一堂：${L[cur.lesson+1].t}</a>`:`<a class="btn acc" href="#sim">去做故障模擬</a>`):'';
   $('v-lesson').innerHTML=`<div class="reader"><a href="#learn" class="small">← 課程列表</a><div class="small" style="margin-top:10px">第 ${l.w} 週・第 ${cur.lesson+1} 堂${S.les[cur.lesson]?'・已完成':''}</div><h1 style="margin-top:4px">${l.t}</h1><div class="pager">${Array.from({length:tot},(_,i)=>`<i class="${i<=pg?'on':''}"></i>`).join('')}</div><div class="pan">${body}</div><div class="nav2"><button class="btn alt" id="pv"${pg===0?' disabled':''}>上一頁</button>${right}</div></div>`;
   $('pv').onclick=()=>{cur.page--;cur.ans=null;lesson();scrollTo(0,0)};
@@ -450,7 +512,7 @@ function lesson(){
 function machine(k){
   document.querySelectorAll('.hs').forEach(g=>{g.classList.toggle('seen',!!S.seen[g.dataset.k]);g.classList.toggle('on',g.dataset.k===k)});
   const list=Object.keys(MODS).map(m=>`<button data-k="${m}" class="${S.seen[m]?'seen':''}">${S.seen[m]?'✓ ':''}${MODS[m][0]}</button>`).join('');
-  $('minfo').innerHTML=!k?`<h2>點一個模組</h2><p>已看過 ${cnt(S.seen)} / 8。也可以點下面的名稱。</p><div class="mlist">${list}</div>`:(()=>{const [t,d,cs]=MODS[k];return `<span class="chip">已看過 ${cnt(S.seen)} / 8</span><h2 style="margin-top:10px">${t}</h2><p>${d}</p><h3>相關案例</h3><ul>${cs.map(c=>`<li>${c}</li>`).join('')}</ul><a href="#cases" class="small">到案例庫查完整步驟 →</a><div class="mlist" style="margin-top:16px">${list}</div>`})();
+  $('minfo').innerHTML=!k?`<h2>點一個模組</h2><p>已看過 ${cnt(S.seen)} / 8。也可以點下面的名稱。</p><div class="mlist">${list}</div>`:(()=>{const [t,d,cs]=MODS[k];return `<span class="chip">已看過 ${cnt(S.seen)} / 8</span><h2 style="margin-top:10px">${t}</h2><p>${d}</p>${fig(MPH[k])}<h3>相關案例</h3><ul>${cs.map(c=>`<li>${c}</li>`).join('')}</ul><a href="#cases" class="small">到案例庫查完整步驟 →</a><div class="mlist" style="margin-top:16px">${list}</div>`})();
   $('minfo').querySelectorAll('.mlist button').forEach(b=>b.onclick=()=>pick(b.dataset.k));
 }
 function pick(k){S.seen[k]=1;save();side();machine(k)}
@@ -473,7 +535,7 @@ function sim(){
   }
   const nd=s.n[cur.node],pk=cur.picked||new Set(),solved=[...pk].some(x=>nd.o[x][1]);
   V.innerHTML=`<a href="#sim" class="small" id="bk">← 所有情境</a><h1 style="margin-top:8px">${s.t}</h1><div class="pager">${s.n.map((_,i)=>`<i class="${i<=cur.node?'on':''}"></i>`).join('')}</div>
-  <div class="screen"><div style="color:#9fb0e6;font-size:14px">現場狀況</div><div>${s.d}</div><div class="err">${esc(s.e)}</div></div>
+  <div class="screen"><div style="color:#9fb0e6;font-size:14px">現場狀況</div><div>${s.d}</div><div class="err">${esc(s.e)}</div>${SPH[cur.sim]?`<img src="img/${SPH[cur.sim]}.jpg" alt="${PH[SPH[cur.sim]][0]}" data-ph="${SPH[cur.sim]}"><div style="color:#9fb0e6;font-size:14px;margin-top:6px">現場照片：${PH[SPH[cur.sim]][0]}</div>`:''}</div>
   <div class="pan"><span class="chip">第 ${cur.node+1} / ${s.n.length} 步</span><h2 style="margin-top:10px">${nd.q}</h2><div class="opts">${nd.o.map((o,j)=>`<button class="opt${pk.has(j)?(o[1]?' right':' wrong'):''}" data-j="${j}"${solved||pk.has(j)?' disabled':''}>${o[0]}</button>`).join('')}</div>${[...pk].map(j=>`<div class="fb"><b style="color:${nd.o[j][1]?'var(--ok)':'var(--bad)'}">${nd.o[j][1]?'✓ 正確':'✗ 不對'}</b>　${nd.o[j][2]}</div>`).join('')}
   ${solved?`<div class="nav2" style="justify-content:flex-end"><button class="btn" id="go">${cur.node<s.n.length-1?'下一步':'看結果'}</button></div>`:''}</div>`;
   back();
@@ -487,7 +549,7 @@ function cases(){
   $('cf').querySelectorAll('button').forEach(b=>b.onclick=()=>{cur.grp=b.dataset.g;cases()});
   const q=$('cs').value.trim().toLowerCase(),lab={ok:['ok','已解決'],tbd:['bad','待確認'],kb:['','知識速查']};
   const ls=CASES.filter(c=>(cur.grp==='全部'||c[1]===cur.grp)&&(!q||c.flat().join(' ').toLowerCase().includes(q)));
-  $('cl').innerHTML=ls.length?ls.map(c=>{const [cl,lt]=lab[c[4]];return `<details class="case"><summary><span class="chip">${c[0]}</span><b>${esc(c[2])}<br><span class="small" style="font-weight:400">${esc(c[3])}</span></b><span class="chip ${cl}">${lt}</span></summary><ol>${c[5].map(s=>`<li${s.startsWith('待確認')?' style="color:var(--bad)"':''}>${esc(s)}</li>`).join('')}</ol></details>`}).join(''):'<p>找不到，換個關鍵字試試。</p>';
+  $('cl').innerHTML=ls.length?ls.map(c=>{const [cl,lt]=lab[c[4]];return `<details class="case"><summary><span class="chip">${c[0]}</span>${CPH[c[0]]?'<span class="chip">📷 '+CPH[c[0]].length+'</span>':''}<b>${esc(c[2])}<br><span class="small" style="font-weight:400">${esc(c[3])}</span></b><span class="chip ${cl}">${lt}</span></summary><ol>${c[5].map(s=>`<li${s.startsWith('待確認')?' style="color:var(--bad)"':''}>${esc(s)}</li>`).join('')}</ol>${fig(CPH[c[0]])}</details>`}).join(''):'<p>找不到，換個關鍵字試試。</p>';
 }
 $('cs').addEventListener('input',cases);
 
@@ -522,13 +584,13 @@ function sign(){
 
 function route(){
   let h=location.hash.slice(1)||'home';
-  const m=h.match(/^lesson-(\d+)$/),V=['home','learn','machine','sim','cases','cards','exam','tools','signoff'];
+  const m=h.match(/^lesson-(\d+)$/),V=['home','learn','machine','sim','photos','cases','cards','exam','tools','signoff'];
   if(m&&+m[1]>=1&&+m[1]<=L.length){cur.lesson=+m[1]-1;cur.page=0;cur.ans=null;h='lesson'}
   else if(!V.includes(h))h='home';
   document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+h);
   const nav=h==='lesson'?'learn':h;
   document.querySelectorAll('#side a').forEach(a=>a.getAttribute('href')==='#'+nav?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  ({home,learn,lesson,machine:()=>machine(),sim:()=>{cur.sim=null;sim()},cases,cards,exam,tools,signoff:sign})[h]();
+  ({home,learn,lesson,photos,machine:()=>machine(),sim:()=>{cur.sim=null;sim()},cases,cards,exam,tools,signoff:sign})[h]();
   side();scrollTo(0,0);
 }
 addEventListener('hashchange',route);
